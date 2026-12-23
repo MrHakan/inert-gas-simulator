@@ -11,8 +11,9 @@ süreç hesapları doğru çalışmaya devam etmeli.
 | Aşama | Durum |
 | --- | --- |
 | Hata onarımı ([PR #4](https://github.com/MrHakan/inert-gas-simulator/pull/4)) | Yayında |
-| 1. Ortak kaynak | PR açık, kullanıcı onayı bekliyor |
-| 2–5 | Başlamadı, sıra 6. bölümde |
+| 1. Ortak kaynak ([PR #5](https://github.com/MrHakan/inert-gas-simulator/pull/5)) | Yayında |
+| 2. Çizim motoru | PR açık, kullanıcı onayı bekliyor |
+| 3–5 | Başlamadı, sıra 6. bölümde |
 
 `main`'e giden her değişiklik siteyi otomatik yayınlar.
 
@@ -39,7 +40,8 @@ ortak ders mantığı, `src/sim` süreç, `src/models` ile `src/engine` 3D, `src
 | Araç | İşi |
 | --- | --- |
 | `node tests/lessons.mjs` | Bütün dersleri iki sürümde de tarayıcısız oynatır, metinleri denetler (yaklaşık 5 s) |
-| `node tools/screens.cjs <klasör> [tr\|en]` | Bütün kameraların ve ana ekranların görüntüsünü alır |
+| `node tools/screens.cjs <klasör> [tr\|en] [webgl]` | Bütün kameraların ve ana ekranların görüntüsünü alır |
+| `npm run vendor` | three.js'in kullanılan parçalarını `vendor/three.js` dosyasına paketler (`tools/three-entry.js` değişince) |
 | `docs/before/*.webp` | Yenileme öncesi görüntüler: `schem` (tesis), `ship` (gemi), `ui` (arayüz) |
 
 ## 3. Ortak kaynak (1. aşama)
@@ -66,9 +68,8 @@ ortak ders mantığı, `src/sim` süreç, `src/models` ile `src/engine` 3D, `src
 1. **Yazılar çok küçük.** 368 yazının 206'sı 11 pikselin altında, en küçüğü 8 px (271'in 139'u, en küçük 9 px).
 2. **Klavyeyle kullanılamıyor.** Ders satırları, modül başlıkları, etiketler ve anahtarlar odaklanamayan öğeler:
    112 adet (105).
-3. **Etiketler üst üste biniyor.** Genel görünümde okunmuyorlar. `projectLabels()` çakışma denetimi yapmıyor.
-4. **İlk izlenim zayıf.** Genel görünümde tesis ekranın küçük bir kısmını kaplıyor, gerisi boş ızgara. Açılışta da
-   sahnenin üstüne ders notu penceresi geliyor.
+3. ~~Etiketler üst üste biniyor.~~ 2. aşamada çözüldü.
+4. **İlk izlenim.** Kadraj ve sahne 2. aşamada düzeldi. Açılışta hâlâ sahnenin üstüne ders notu penceresi geliyor.
 5. **Bilgi hiyerarşisi yok.** Sağ panel eşit ağırlıkta uzun bir liste. Her şey yeşil ve parlak olduğu için gerçek
    uyarı öne çıkmıyor.
 6. **Simgeler emoji.** Üst çubuk, görünüm düğmeleri ve modüller işletim sistemine göre farklı görünüyor.
@@ -89,17 +90,24 @@ ortak ders mantığı, `src/sim` süreç, `src/models` ile `src/engine` 3D, `src
 
 Görüntüler: `docs/before/schem.webp` ve `docs/before/ship.webp`.
 
-**Işık ve malzeme.** İki yönlü ışık, basit parlama ve kenar ışığı var. Gölge, yansıma, ton eşleme yok. Mavi
-dolgu ışığı bütün malzemeleri aynı mavi-griye çekiyor; boyalı çelik, paslanmaz ve cam ayırt edilmiyor.
+### Çizim motoru (2. aşama)
 
-**Hata: deniz, makine dairesini kapatıyor.** Gemi görünümünde `shiper`, `scrubber` ve `pumps` kameraları y = 0,9–4,3
-yükseklikten y = −3…−4,5 noktasına bakıyor, deniz yüzeyi ise y = 0'da. Bu kameralarda ekipman görünmüyor.
-Kesit tarafında deniz çizilmemeli ya da kameralar kesitin içine alınmalı.
+- `vendor/three.js`: three.js r188'in WebGPU sürümü, 868 KB (sıkıştırılmış ~245 KB). WebGPU yoksa WebGL 2, o da yoksa
+  dersler resimsiz çalışır.
+- **Kalite** (`src/engine/render.js`): üç kademe. WebGPU'lu bilgisayar en üstten, telefon ortadan başlar; kareler
+  yavaşlarsa bir kademe iner. Deneme için `?quality=0..2` ve `?webgl`.
+- **Malzeme** (`src/engine/materials.js`): her yüzey türü için tek malzeme (boya, çelik, paslanmaz, cam boru, su, gaz…).
+  Renk ve parlaklık nesneden okunur.
+- **Deniz** geminin kesit düzleminde biter, su kesiti görünür. Makine dairesini kapatan eski hata böyle çözüldü.
+- **Gaz akışı** (`src/engine/flowfx.js`): borularda ucu akış yönünü gösteren çizgiler, tankta bulut, ventte püskürme.
+- **Etiketler:** çakışan etiketlerden önemli olan kalır, ayrıntılar yaklaşınca çıkar (4. bölüm, 3. madde).
+
+### Modeller (3. aşama)
 
 | Model | Sorun | Hedef |
 | --- | --- | --- |
 | Gemi (`buildShip`) | Düz levha ve kutular; pruva bir kutu, yaşam mahalli üst üste kutular | Tanker formu: yumru baş, borda ve güverte eğimi, köprüüstü, manifold vinci, küpeşte, güverte boruları |
-| Valfler (`addValve`) | Hepsi aynı gövde. Yeşil konum göstergesi valften kopuk, havada duruyor | Kelebek, geri tepme ve ayar valfi ayrı ayrı; pnömatik aktüatör; gövdeye bağlı gösterge |
+| Valfler (`addValve`) | Hepsi aynı gövde. Konum göstergesi çarkın üstünde küçük bir disk | Kelebek, geri tepme ve ayar valfi ayrı ayrı; pnömatik aktüatör; gövdeye bağlı gösterge |
 | Yıkayıcı (`geoScrubber*`) | Büyük oranda boş silindir | Venturi girişi, sprey katları, dolgu, demister ve su çıkışı kesitte görünsün |
 | Güverte su kilidi (`geoSeal*`) | İç yapı belirsiz | Daldırma borusu ve su seviyesi; geri basınçta suyun nasıl kilitlediği animasyonla |
 | P/V breaker (`geoPVBreaker`) | Basit kap | Sıvı kolonu basınçla hareket etsin |
@@ -107,18 +115,16 @@ Kesit tarafında deniz çizilmemeli ya da kameralar kesitin içine alınmalı.
 | IGG (`geoIGG`) | Kapalıyken neredeyse görünmüyor | Yanma odası, brülör, soğutma ceketi; kapalıyken de okunur gövde |
 | Tanklar (`geoTank*`) | Kafes içinde kahverengi blok | Perde ve stringer yapısı, sıvı yüzeyi, COW makinesi, merdiven, seviye ölçer |
 | Pompalar ve türbin | Kaba ama tanınıyor | Türbin, şaft ve pompa ilişkisi kesitte |
-| Gaz akışı (`updateParticles`) | Büyük, aşırı parlak lekeler; yön anlaşılmıyor | Akış yönü ve debisi okunan, gaz türüne göre renkli çizgi ya da ok |
 
-**Başarım.** Tesis sahnesi 250 parçayı tek tek çiziyor (94'ü saydam, 78 bin üçgen). Yinelenen parçalar için
-instancing kullanılmıyor. Gerçek ekran kartında ve telefonda kare hızı ölçülmedi.
+**Başarım.** Tam kalitede tesis sahnesi karede ~610, orta kalitede ~435 çizim çağrısı ister (258–368 bin üçgen, gölge
+geçişi dahil). Yinelenen parçalar için instancing kullanılmıyor. Gerçek ekran kartında ve telefonda kare hızı ölçülmedi.
 
 ## 6. Önerilen sıra
 
 Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
 
 1. **Ortak kaynak.** Bitti, bkz. 3. bölüm.
-2. **Çizim motoru.** three.js WebGPU: ışık, gölge, malzeme, deniz ve kamera hatası; modeller aynı kalır. *Bitti sayılır:*
-   `tools/screens.cjs` görüntülerinde her kamera konusunu gösterir.
+2. **Çizim motoru.** Bitti, bkz. 5. bölüm.
 3. **Modeller.** Önce derslerin en çok kullandıkları: yıkayıcı, su kilidi, valfler, P/V breaker, tanklar. Sonra gemi,
    en son pompalar ve IGG. *Bitti sayılır:* her model kesitte çalışma ilkesini anlatır.
 4. **Arayüz.** Yeni düzen, etiketler, simgeler, ders akışı, sınav, yazım. *Bitti sayılır:* 4. bölümdeki dokuz madde
@@ -133,8 +139,8 @@ Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
 - Eski bağlantılar ve kayıtlı ilerleme (localStorage) korunur. Dış sunucudan (CDN) kod yüklenmez.
 - Görsel iş, ekran görüntüsüne bakılmadan bitmiş sayılmaz. Taklit telefon gerçek telefon değildir, öyle de yazılmaz.
 - Canlıya almadan önce kullanıcıya önce/sonra görüntüsü gösterilir ve onayı alınır.
-- Türkçe v3'ü `kptomer-cell` katkı olarak ekledi (PR #3). Depoda lisans dosyası yok; three.js eklenince MIT lisans
-  metni de eklenmeli.
+- Türkçe v3'ü `kptomer-cell` katkı olarak ekledi (PR #3). Depoda lisans dosyası yok; three.js'in MIT lisansı
+  `vendor/three.LICENSE` dosyasında.
 
 ## 8. Kullanıcıya sorulacaklar
 

@@ -1,7 +1,21 @@
 // Geometry generators
-import { EXT_UINT } from './gl.js';
+import { BufferAttribute, BufferGeometry } from '../../vendor/three.js';
 import { M4, V3 } from './math.js';
-import { _ } from '../i18n.js';
+
+/** three.js geometry from {pos, norm, idx}. Triangles are turned to face along their normals, so that
+    front and back are right for lighting and for cutaways. */
+export function toGeometry({pos,norm,idx}){
+  const P=(i,k)=>pos[idx[i]*3+k], N=(i,k)=>norm[idx[i]*3+k], out=new Uint32Array(idx);
+  for(let i=0;i<idx.length;i+=3){
+    const a=[0,1,2].map(k=>P(i+1,k)-P(i,k)), b=[0,1,2].map(k=>P(i+2,k)-P(i,k)), c=V3.crs(a,b);
+    if([0,1,2].reduce((s,k)=>s+c[k]*(N(i,k)+N(i+1,k)+N(i+2,k)),0)<0){ out[i+1]=idx[i+2]; out[i+2]=idx[i+1]; }
+  }
+  const g=new BufferGeometry();
+  g.setAttribute('position',new BufferAttribute(new Float32Array(pos),3));
+  g.setAttribute('normal',new BufferAttribute(new Float32Array(norm),3));
+  g.setIndex(new BufferAttribute(out,1));
+  return g;
+}
 
 export class GB{
   constructor(){ this.p=[]; this.n=[]; this.i=[]; }
@@ -33,20 +47,7 @@ export class GB{
     M4.trs(m,pos||[0,0,0],rot||[0,0,0],scl||[1,1,1]);
     return this.add(geo,m);
   }
-  build(){
-    const useUint = this.p.length/3 > 65000;
-    if(useUint && !EXT_UINT) console.warn(_('32-bit index support missing, geometry may be clipped'));
-    const idx = (useUint&&EXT_UINT)?new Uint32Array(this.i):new Uint16Array(this.i);
-    // bounding sphere (for click tests)
-    let cx=0,cy=0,cz=0; const N=this.p.length/3;
-    for(let k=0;k<this.p.length;k+=3){cx+=this.p[k];cy+=this.p[k+1];cz+=this.p[k+2];}
-    cx/=N||1; cy/=N||1; cz/=N||1;
-    let r=0;
-    for(let k=0;k<this.p.length;k+=3){
-      const d=Math.hypot(this.p[k]-cx,this.p[k+1]-cy,this.p[k+2]-cz); if(d>r)r=d;
-    }
-    return {pos:new Float32Array(this.p),norm:new Float32Array(this.n),idx,c:[cx,cy,cz],r};
-  }
+  build(){ return {pos:this.p, norm:this.n, idx:this.i}; }
 }
 function mat(pos,rot,scl){ const m=M4.create(); return M4.trs(m,pos||[0,0,0],rot||[0,0,0],scl||[1,1,1]); }
 /* ---------- Box ---------- */
@@ -68,9 +69,11 @@ export function gBox(w,h,d,ox,oy,oz){
   });
   return {pos:p,norm:n,idx:i};
 }
+/** Twice the sides for everything that should look round (bolts and rods keep theirs) */
+const fine=seg=>seg>=14?seg*2:seg;
 /* ---------- Cylinder / cone (along the Y axis, base at y=0) ---------- */
 export function gCyl(r1,r2,h,seg,capT,capB){
-  seg=seg||24; capT=capT!==false; capB=capB!==false;
+  seg=fine(seg||24); capT=capT!==false; capB=capB!==false;
   const p=[],n=[],i=[];
   const slope=Math.atan2(r1-r2,h);
   const cs=Math.cos(slope), sn=Math.sin(slope);
@@ -97,7 +100,7 @@ export function gCyl(r1,r2,h,seg,capT,capB){
 }
 /* ---------- Sphere ---------- */
 export function gSph(r,seg,rings){
-  seg=seg||20; rings=rings||14;
+  seg=fine(seg||20); rings=rings||14;
   const p=[],n=[],i=[];
   for(let y=0;y<=rings;y++){
     const v=y/rings, th=v*Math.PI, st=Math.sin(th), ct=Math.cos(th);
@@ -115,7 +118,7 @@ export function gSph(r,seg,rings){
 }
 /* ---------- Hemispherical dome (tank/vessel top) ---------- */
 export function gDome(r,seg,rings,flip){
-  seg=seg||20; rings=rings||8;
+  seg=fine(seg||20); rings=rings||8;
   const p=[],n=[],i=[];
   for(let y=0;y<=rings;y++){
     const v=y/rings, th=v*Math.PI/2, st=Math.sin(th), ct=Math.cos(th);
@@ -134,7 +137,7 @@ export function gDome(r,seg,rings,flip){
 }
 /* ---------- Torus (flange ring, gasket) ---------- */
 export function gTorus(R,r,seg,ring){
-  seg=seg||24; ring=ring||10;
+  seg=fine(seg||24); ring=ring||10;
   const p=[],n=[],i=[];
   for(let j=0;j<=ring;j++){
     const v=j/ring*Math.PI*2, cv=Math.cos(v), sv=Math.sin(v);
@@ -152,27 +155,22 @@ export function gTorus(R,r,seg,ring){
 }
 /* ---------- Lathe (profile revolve): vessel, valve body, PV valve ---------- */
 export function gLathe(prof,seg){
-  seg=seg||24;
+  seg=fine(seg||24);
   const p=[],n=[],i=[];
-  const N=prof.length;
-  const nr=[];
-  for(let j=0;j<N;j++){
-    const a=prof[Math.max(j-1,0)], b=prof[Math.min(j+1,N-1)];
-    let dx=b[0]-a[0], dy=b[1]-a[1];
-    const l=Math.hypot(dx,dy)||1; dx/=l; dy/=l;
-    nr.push([dy,-dx]);
-  }
-  for(let j=0;j<N;j++){
-    for(let k=0;k<=seg;k++){
-      const a=k/seg*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
-      p.push(prof[j][0]*ca, prof[j][1], prof[j][0]*sa);
-      n.push(nr[j][0]*ca, nr[j][1], nr[j][0]*sa);
-    }
-  }
-  for(let j=0;j<N-1;j++)for(let k=0;k<seg;k++){
-    const a=j*(seg+1)+k, b=a+seg+1;
-    i.push(a,b,a+1, b,b+1,a+1);
-  }
+  const cut=prof.slice(1).map((b,j)=>{ const a=prof[j], dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1; return [dy/l,-dx/l]; });
+  // shallow corners of the profile are rounded by shading, sharp ones (over 40 degrees) stay sharp
+  const at=(own,next)=>{ if(!next||own[0]*next[0]+own[1]*next[1]<0.77) return own;
+                         const x=own[0]+next[0], y=own[1]+next[1], l=Math.hypot(x,y); return [x/l,y/l]; };
+  cut.forEach((nr,j)=>{
+    const base=p.length/3;
+    [[prof[j],at(nr,cut[j-1])],[prof[j+1],at(nr,cut[j+1])]].forEach(([q,m])=>{
+      for(let k=0;k<=seg;k++){
+        const a=k/seg*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+        p.push(q[0]*ca,q[1],q[0]*sa); n.push(m[0]*ca,m[1],m[0]*sa);
+      }
+    });
+    for(let k=0;k<seg;k++){ const a=base+k, b=a+seg+1; i.push(a,b,a+1, b,b+1,a+1); }
+  });
   return {pos:p,norm:n,idx:i};
 }
 /* ---------- Pipe (along a polyline, mitred elbows) ---------- */

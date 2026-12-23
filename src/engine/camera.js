@@ -1,24 +1,26 @@
 // Camera and mouse / touch control
-import { CV } from './gl.js';
-import { DEG, M4, V3, clamp, easeInOut, lerp } from './math.js';
+import { PerspectiveCamera } from '../../vendor/three.js';
+import { V3, clamp, easeInOut, lerp } from './math.js';
+
+export const CV = document.getElementById('gl');
 
 /* ---------------------------------------------------------------------------
    CAMERA — orbit + smooth transition to target
    ------------------------------------------------------------------------- */
 export const CAM = {
-  tgt:[-2,5.0,-4], dist:120, th:-0.52, ph:0.46, fov:44*DEG,
+  cam:new PerspectiveCamera(44,1,0.3,1600),
+  tgt:[-2,5.0,-4], dist:120, th:-0.52, ph:0.46,
   gTgt:[-2,5.0,-4], gDist:120, gTh:-0.52, gPh:0.46,
-  eye:[0,0,0], proj:M4.create(), view:M4.create(),
-  tw:0, twDur:0, twFrom:null,
+  eye:[0,0,0], twT:0, twDur:0, twFrom:null,
   goto(t,d,th,ph,dur){
     this.twFrom={tgt:this.tgt.slice(),dist:this.dist,th:this.th,ph:this.ph};
-    this.gTgt=t.slice(); this.gDist=d; this.gTh=th; this.gPh=ph;
-    this.twDur=dur===undefined?1.15:dur; this.tw=0;
+    this.gTgt=t.slice(); this.gDist=d*this.fit; this.gTh=th; this.gPh=ph;
+    this.twDur=dur===undefined?1.15:dur; this.twT=0;
   },
   step(dt){
     if(this.twDur>0){
-      this.tw+=dt/this.twDur;
-      const t=easeInOut(clamp(this.tw,0,1));
+      this.twT+=dt/this.twDur;
+      const t=easeInOut(clamp(this.twT,0,1));
       const f=this.twFrom;
       this.tgt=V3.lerp(f.tgt,this.gTgt,t);
       this.dist=lerp(f.dist,this.gDist,t);
@@ -26,18 +28,27 @@ export const CAM = {
       while(dth>Math.PI)dth-=Math.PI*2; while(dth<-Math.PI)dth+=Math.PI*2;
       this.th=f.th+dth*t;
       this.ph=lerp(f.ph,this.gPh,t);
-      if(this.tw>=1){this.twDur=0;}
+      if(this.twT>=1){this.twDur=0;}
     }
     this.ph=clamp(this.ph,-0.28,1.42);
-    this.dist=clamp(this.dist,3.5,240);
+    this.dist=clamp(this.dist,3.5,420);
     const cp=Math.cos(this.ph);
     this.eye=[ this.tgt[0]+Math.sin(this.th)*cp*this.dist,
                this.tgt[1]+Math.sin(this.ph)*this.dist,
                this.tgt[2]+Math.cos(this.th)*cp*this.dist ];
-    M4.look(this.view,this.eye,this.tgt,[0,1,0]);
+    this.cam.position.set(...this.eye);
+    this.cam.lookAt(...this.tgt);
+    this.cam.updateMatrixWorld();
   },
-  resize(w,h){ M4.persp(this.proj,this.fov,w/Math.max(h,1),0.35,900); }
+  /** On a narrow screen the camera stands further back, so that the subject still fits */
+  fit:1,
+  resize(w,h){
+    const a=w/Math.max(h,1), fit=Math.max(1,1.3/a);
+    if(fit!==this.fit){ this.dist*=fit/this.fit; this.gDist*=fit/this.fit; this.fit=fit; }
+    if(a!==this.cam.aspect){ this.cam.aspect=a; this.cam.updateProjectionMatrix(); }
+  }
 };
+
 /* ---------------------------------------------------------------------------
    MOUSE / TOUCH CONTROL
    ------------------------------------------------------------------------- */

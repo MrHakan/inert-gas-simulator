@@ -27,9 +27,9 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          # index.html (English), tr/ (Turkish), src/ (shared code and texts),
+          # index.html (English), tr/ (Turkish), src/ (shared code and texts), vendor/ (three.js),
           # IGS-3D-*.html (old addresses, they forward to the new pages)
-          cp -r index.html tr src IGS-3D-*.html _site/
+          cp -r index.html tr src vendor IGS-3D-*.html _site/
           # Skip Jekyll: nothing here needs building, and it would drop _-prefixed paths.
           touch _site/.nojekyll
 

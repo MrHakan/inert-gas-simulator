@@ -1,10 +1,11 @@
 // Pictures of every camera and the main screens, to compare before and after a change.
-// Needs Playwright:  node tools/screens.cjs <output folder> [tr|en]
+// Needs Playwright:  node tools/screens.cjs <output folder> [tr|en] [webgl]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const out = path.resolve(process.argv[2] || 'screens'), edition = process.argv[3] || 'tr';
-const page = 'http://localhost:8733/' + (edition === 'en' ? '' : 'tr/');
+const WEBGL = process.argv[4] === 'webgl';
+const page = 'http://localhost:8733/' + (edition === 'en' ? '' : 'tr/') + (WEBGL ? '?webgl' : '?quality=1');
 const HIDE = '#topbar,#hud,#viewbar,#legend,#camstrip,#playbar,#modal,#left,#right{display:none!important}#app{grid-template-rows:1fr!important}#main{grid-template-columns:1fr!important}';
 const PLANT = { fans: 2, tanks: 'cargo', op: 'inert', mast: 1, press: 500, pumps: 2, tankState: { level: 0.4, o2: 5 } };
 
@@ -13,7 +14,8 @@ const PLANT = { fans: 2, tanks: 'cargo', op: 'inert', mast: 1, press: 500, pumps
   const server = spawn(process.execPath, [path.resolve(__dirname, '../_srv.js')], { stdio: ['ignore', 'pipe', 'inherit'] });
   await Promise.race([new Promise(r => server.stdout.once('data', r)), new Promise(r => setTimeout(r, 3000))]);
   // software rendering, so it also runs on a machine without a graphics card (slow, do not read frame rates from it)
-  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', ...(WEBGL ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+    : ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-angle=vulkan', '--use-vulkan=swiftshader', '--disable-vulkan-surface'])] });
   const open = async size => {
     const p = await browser.newPage({ viewport: size });
     p.on('pageerror', e => { console.error('page error:', e.message); process.exitCode = 1; });
@@ -38,8 +40,10 @@ const PLANT = { fans: 2, tanks: 'cargo', op: 'inert', mast: 1, press: 500, pumps
         return [...document.getElementById('camstrip').children].map(b => b.dataset.k);
       }, scene);
       for (const cam of cams) {
-        await p.evaluate(k => { app.gotoCam(k); app.CAM.step(10); app.CAM.step(10); }, cam);
-        await p.waitForTimeout(420);
+        await p.evaluate(async k => {
+          app.gotoCam(k); app.CAM.step(10); app.CAM.step(10);
+          for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+        }, cam);
         await p.screenshot({ path: path.join(out, `${scene}-${cam}.png`) });
       }
     }));
