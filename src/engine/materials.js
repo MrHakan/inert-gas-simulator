@@ -79,7 +79,7 @@ export const MAT = {
   paintCut : solid(0.46, 0.0, 0.10, true),   // the same two on cutaway parts
   steelCut : solid(0.42, 0.85, 0.10, true),
   hot      : solid(0.72, 0.35, 0.30), // uptake: heat-stained steel
-  oil      : solid(0.10, 0.0, 0.0),   // crude oil
+  oil      : solid(0.48, 0.0, 0.0),   // crude oil; smoother it would mirror the lamps and look white
   pipe     : clear(0.13, 0.92, 0.12), // pipe with its gas flow shown
   water    : water(),
   gas      : gas(),

@@ -6,6 +6,7 @@ import { SET } from '../plant/index.js';
 import { SIM } from '../sim/sim.js';
 import { VALVES } from '../sim/valves.js';
 import { UIST } from '../ui/state.js';
+import { CAM } from './camera.js';
 import { PICK } from './labels.js';
 import { MAT } from './materials.js';
 import { clamp, lerp, mixC } from './math.js';
@@ -65,7 +66,9 @@ export function animateNodes(dt,T){
   liquids(dt);
 
   /* --- pipes are see-through while the flow is shown and in the cutaway view --- */
+  const near=CAM.dist<60*CAM.fit;
   for(const n of SCENE.all()){
+    if(n.detail) n.visible=near;
     if(n.finish==='pipe') dress(n,UIST.flow||UIST.cut?'pipe':'paint');
     else if(n.cutaway) dress(n,UIST.cut?n.finish+'Cut':n.finish);
   }

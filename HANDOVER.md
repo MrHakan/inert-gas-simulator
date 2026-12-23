@@ -15,7 +15,7 @@ süreç hesapları doğru çalışmaya devam etmeli.
 | 2. Çizim motoru ([PR #6](https://github.com/MrHakan/inert-gas-simulator/pull/6)) | Yayında |
 | 3. Modeller ([PR #7](https://github.com/MrHakan/inert-gas-simulator/pull/7)) | Yayında |
 | 4. Arayüz ([PR #8](https://github.com/MrHakan/inert-gas-simulator/pull/8)) | Yayında |
-| 5. Son kontrol | Başlamadı, 6. bölümde |
+| 5. Son kontrol ([PR #9](https://github.com/MrHakan/inert-gas-simulator/pull/9)) | Yayında |
 
 `main`'e giden her değişiklik siteyi otomatik yayınlar.
 
@@ -125,18 +125,27 @@ kırmızıdır. Kesit düğmesi kapanınca aynı makine kapalı gövdesiyle gör
 - Borudaki gaz akışı artık kapalı geri tepme valfinde de durur. Simülasyonun debisi zaten böyleydi.
 - Modeller genel tiptedir, belirli bir geminin çiziminden alınmadı.
 
-**Başarım.** Orta kalitede tesis sahnesi karede ~500, gemi sahnesi ~340 çizim çağrısı ister (gölge geçişi dahil ~400 bin
-üçgen). Yinelenen parçalar için instancing kullanılmıyor. Gerçek ekran kartında ve telefonda kare hızı ölçülmedi.
+### Başarım (5. aşama)
 
-## 6. Önerilen sıra
+Ana iş parçacığının kare başına yükü, yazılımla çizen test bilgisayarında, en düşük kalitede ve genel görünümde ölçüldü.
 
-Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
+| | 4. aşama | 5. aşama |
+| --- | --- | --- |
+| Tesis: çizim çağrısı | 502 | 228 |
+| Gemi: çizim çağrısı | 303 | 144 |
+| Tesis: kare başına işlemci | 7,7 ms | 4,4 ms |
 
-1. **Ortak kaynak.** Bitti, bkz. 3. bölüm.
-2. **Çizim motoru.** Bitti, bkz. 5. bölüm.
-3. **Modeller.** Bitti, bkz. 5. bölüm.
-4. **Arayüz.** Bitti, bkz. 4. bölüm.
-5. **Son kontrol.** Başarım, erişilebilirlik, gerçek telefon, README görüntüleri.
+- Gölge haritası yalnızca görüş değişince ve 12 karede bir yenilenir (`followSun`, `src/engine/world.js`).
+- Aynı parça birden çok yerdeyse tek seferde çizilir (`each`, `src/engine/scene.js`); kısa borular birleşiktir (`pipes`).
+- Küçük iç parçalar (`detail`) kamera uzaktayken çizilmez.
+
+## 6. Kalan işler
+
+Beş aşama da yayında. Açık kalanlar:
+
+- **Gerçek cihazda deneme.** Ekran kartlı bir bilgisayarda ve telefonda kare hızı, dokunmayla kullanım, ekran okuyucu.
+  Kare hızı düşük çıkarsa önce tank valflerini (56 parça) birleştirin.
+- **İçerik soruları**, 8. bölümde.
 
 ## 7. Kurallar
 
@@ -146,8 +155,8 @@ Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
 - Eski bağlantılar ve kayıtlı ilerleme (localStorage) korunur. Dış sunucudan (CDN) kod yüklenmez.
 - Görsel iş, ekran görüntüsüne bakılmadan bitmiş sayılmaz. Taklit telefon gerçek telefon değildir, öyle de yazılmaz.
 - Her aşamada kullanıcıya önce/sonra görüntüsü gösterilir.
-- Türkçe v3'ü `kptomer-cell` katkı olarak ekledi (PR #3). Depoda lisans dosyası yok; three.js'in MIT lisansı
-  `vendor/three.LICENSE` dosyasında.
+- Türkçe v3'ü `kptomer-cell` katkı olarak ekledi (PR #3). Projenin kendi lisans dosyası yok; three.js,
+  yazı tipleri ve simgelerin lisansları `vendor/` altında.
 
 ## 8. Kullanıcıya sorulacaklar
 
@@ -155,3 +164,4 @@ Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
 2. SCN-3'te vakum nasıl oluşsun: kesme arızalı mı olsun, yoksa senaryo pompaların durmasını mı öğretsin?
 3. Serbest işletme alıştırmasında (Türkçe `s0`, 1. madde) O₂ analizörünü açıp kalibre etme adımı eksik; onsuz güverte
    izolasyonu kilitli kalıyor. Eklensin mi? İngilizcede var.
+4. İngilizce termal nefes dersindeki (`l17b`) basınç örnekleri doğru mu: LOW 200, HIGH 1530, tank P/V 1700 mmWG?

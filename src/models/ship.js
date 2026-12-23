@@ -6,11 +6,11 @@ import { SCENE } from '../engine/scene.js';
 import { _ } from '../i18n.js';
 import { FAN, PVB, SEAL } from './equipment.js';
 import { SH, buildHull } from './hull.js';
-import { addCut, flow, part, pipe } from './layout.js';
+import { addCut, flow, part, pipe, pipes } from './layout.js';
 import { C, mk } from './palette.js';
 import { PUMP, geoPumpDeck } from './pumps.js';
 import { geoTankBox, geoTankInside, tankShell } from './tanks.js';
-import { blower, cargoPump, gasGenerator, pvBreaker, pvValveOf, scrubber, steamBoiler, ventHeadOf, waterSeal } from './units.js';
+import { blower, cargoPump, gasGenerator, pvBreaker, pvValves, scrubber, steamBoiler, ventHeadOf, waterSeal } from './units.js';
 import { addValve } from './valves.js';
 
 export function buildShip(){
@@ -73,17 +73,18 @@ export function buildShip(){
   // Half-section model: the port side is shown in section, starboard is symmetrical.
   SST.forEach(st=>{
     const w=st.slop?10:14.2, tk=st.p+1, id=st.slop?'sSl':'sCg';
-    pipe('sp.brT'+st.lbl,[[st.x,mainY,mz],[st.x,mainY,zc],[st.x,dy+0.3,zc]],0.24,C.pipe,G,0.6);
     addValve('stk'+tk,'',[st.x,mainY,-2.6],'z',0.28,G,{twin:'tk'+tk});
     addCut({name:'stank'+tk,pos:[st.x,-9.6,zc],color:st.slop?C.slop:C.maroon,group:G,pick:true},id+'Sh',tankShell(w,shH,shD));
-    SCENE.add({name:'stankin'+tk,geo:mk(id+'In',()=>geoTankInside(w,shH,shD,2.2,true)),pos:[st.x,-9.6,zc],color:C.tankIn,group:G});
     SCENE.add({name:'stkg'+tk,geo:mk(id+'Gl',()=>geoTankBox(w-0.3,shH-0.3,shD-0.3)),pos:[st.x,-9.45,zc],color:C.gasAir,alpha:0.17,finish:'gas',group:G});
     SCENE.add({name:'stko'+tk,geo:mk(id+'Oi',()=>geoTankBox(w-0.35,1,shD-0.35)),pos:[st.x,-9.4,zc],scl:[1,0.001,1],color:hex2rgb('#2a1d12'),finish:'oil',group:G});
-    pvValveOf('spv'+tk,G,[st.x+w*0.28,dy+0.1,-13.2],1.5);
     flow('sbr'+tk,[[st.x,mainY,-0.4],[st.x,mainY,zc],[st.x,dy+0.4,zc]],{type:'ig',r:0.15,scene:'ship'});
     flow('smix'+tk,[[st.x,dy-1.2,zc],[st.x-5,-2,zc-4],[st.x+4,-6,zc+4],[st.x-3,-1,zc+3],[st.x,dy-1.4,zc]],{type:'tank',r:0.14,speed:0.3,scene:'ship'});
     addLabel(st.lbl+'P',[st.x,dy,zc],{key:'tank',scene:'ship',small:true,off:[0,-14]});
   });
+  [['sSl',10,SST.filter(s=>s.slop)],['sCg',14.2,SST.filter(s=>!s.slop)]].forEach(([id,w,at])=>
+    SCENE.add({name:id+'inside',geo:mk(id+'In',()=>geoTankInside(w,shH,shD,2.2,true)),each:at.map(s=>[s.x,-9.6,zc]),color:C.tankIn,group:G}));
+  pipes('sp.brT',SST.map(s=>[[s.x,mainY,mz],[s.x,mainY,zc],[s.x,dy+0.3,zc]]),0.24,C.pipe,G,0.6);
+  pvValves('spvv',G,SST.map(s=>[s.x+(s.slop?10:14.2)*0.28,dy+0.1,-13.2]),1.5);
   flow('smain',[[sealX+4,mainY,mz],[57,mainY,mz]],{type:'ig',r:0.20,scene:'ship'});
   addLabel(_('Half section — the starboard side is symmetrical (1S…6S, SLOP-S)'),[10,dy-6,-7.6],{key:'tank',scene:'ship',small:true,full:true,off:[0,0]});
 

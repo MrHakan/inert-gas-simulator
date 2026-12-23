@@ -1,5 +1,5 @@
 // Plant layout and builders shared by both scenes
-import { gTube, roundPath, toGeometry } from '../engine/geometry.js';
+import { GB, gTube, roundPath, toGeometry } from '../engine/geometry.js';
 import { V3 } from '../engine/math.js';
 import { SCENE } from '../engine/scene.js';
 import { C, mk } from './palette.js';
@@ -26,9 +26,11 @@ export const STATIONS = [
   {x:31.4, lbl:'1',    p: 0, s: 1}
 ];
 /** rnd: radius of the bends. The pipe is see-through while the gas flow is shown. */
-export function pipe(name,pts,r,color,group,rnd=0.85){
-  const geo=toGeometry(gTube(roundPath(pts,rnd,10),r,28));
-  return SCENE.add({name,geo,color:color||C.pipe,group,pick:true,finish:'pipe'});
+export const pipe=(name,pts,r,color,group,rnd)=>pipes(name,[pts],r,color,group,rnd);
+/** Several pipes of one size and colour as one part */
+export function pipes(name,paths,r,color,group,rnd=0.85){
+  const g=new GB(); paths.forEach(pts=>g.add(gTube(roundPath(pts,rnd,10),r,28)));
+  return SCENE.add({name,geo:toGeometry(g.build()),color:color||C.pipe,group,pick:true,finish:'pipe'});
 }
 /** A part with a cutaway version; model(cut) returns a Section */
 export function addCut(o,key,model){

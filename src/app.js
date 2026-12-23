@@ -22,6 +22,7 @@ let lastT=0, uiAcc=0, panelAcc=0;
 function loop(ts){
   requestAnimationFrame(loop);
   const now=ts*0.001;
+  if(now-lastT<0.0105) return;                     // a 120 Hz display gets every second picture, that saves battery
   let dt=Math.min(now-lastT||0.016,0.1);
   lastT=now;
   const T=now;
@@ -38,10 +39,11 @@ function loop(ts){
   if(L&&L.steps&&UIST.step>=0&&UIST.playing){
     const s=L.steps[UIST.step];
     UIST.stepT+=dt*UIST.speed;
-    const blocked = s.manual || (s.choices&&UIST.answered===null);
+    const blocked = s.manual || s.choices;           // a decision waits for "Continue", so that the explanation can be read
     if(!blocked){
       let go=false;
-      if(s.until){ if(s.until(SIM)) go=true; else if(s.dur&&UIST.stepT>s.dur*3.4) go=true; }
+      if(s.until){ if(s.until(SIM)&&UIST.stepT>3) go=true;      // long enough to be read, even when the goal is already met
+         else if(s.dur&&UIST.stepT>s.dur*3.4) go=true; }
       else if(UIST.stepT>(s.dur||6)) go=true;
       if(go) nextStep();
     }

@@ -140,9 +140,9 @@ export function buildHull(){
   twice({name:'deckP',geo:toGeometry(geoDeckPlate()),color:C.deck,finish:'matt'});
   twice({name:'boottop',geo:toGeometry(gGrid(along(t=>{ const x=t*SH.LEN,hb=shHB(t); return [[x,-1.3,-hb*1.002],[x,0.9,-hb*1.002]]; }),true)),color:C.boot});
   SCENE.add({name:'hullinner',geo:toGeometry(geoInner()),color:C.primer,group,show:'cut'});
-  SCENE.add({name:'hullcut',geo:toGeometry(geoCut()),color:C.cut,group,show:'cut',shadow:false});
+  SCENE.add({name:'hullcut',geo:toGeometry(geoCut()),color:C.cut,group,show:'cut'});
   twiceCut({name:'accom',color:C.white,pick:true},'house',house);
-  twice({name:'windows',geo:toGeometry(geoWindows()),color:hex2rgb('#22313c'),finish:'oil',shadow:false});
+  twice({name:'windows',geo:toGeometry(geoWindows()),color:hex2rgb('#22313c'),finish:'stainless'});
   addCut({name:'shipfunnel',color:C.dark,group,pick:true},'shipfunnel',funnel);
   addCut({name:'shipfunband',pos:[-87.5,SH.deckY+16.6,0],scl:[1.05,1,1],color:C.red,group},'shipband',band);
   twiceCut({name:'foc',color:C.deck,finish:'paint'},'foc',forecastle);

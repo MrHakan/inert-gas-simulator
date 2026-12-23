@@ -23,15 +23,20 @@ function sun(scene, dir, tone, strength) {
   scene.add(l, l.target);
   return l;
 }
+/** Keeps the sharp part of the shadow map around the subject. Drawing the map costs as much as the picture itself, so it is
+    redrawn when the view moves and otherwise only now and then, for valves and wheels that turn. */
+let frames = 0;
 export function followSun() {
-  const l = suns[UIST.scene], half = Math.min(UIST.scene === 'ship' ? 125 : 62, Math.max(9, CAM.dist * 0.75)), c = l.shadow.camera;
+  const l = suns[UIST.scene], was = l.target.position.clone(), half = Math.min(UIST.scene === 'ship' ? 125 : 62, Math.max(9, CAM.dist * 0.75)), c = l.shadow.camera;
   const texel = half * 2 / l.shadow.mapSize.x, snap = v => Math.round(v / texel) * texel;    // whole texels: edges do not crawl
   l.target.position.set(snap(CAM.tgt[0]), snap(CAM.tgt[1]), snap(CAM.tgt[2]));
   l.position.copy(l.target.position).addScaledVector(l.userData.dir, 180);
+  l.shadow.autoUpdate = false;
+  if (++frames % 12 === 0 || !was.equals(l.target.position) || c.right !== half) l.shadow.needsUpdate = true;
   if (c.right !== half) { c.left = c.bottom = -half; c.right = c.top = half; c.near = 20; c.far = 380; c.updateProjectionMatrix(); }
 }
 export const setShadowSize = n => Object.values(suns).forEach(l => {
-  if (l.shadow.mapSize.x !== n) { l.shadow.mapSize.set(n, n); l.shadow.map?.dispose(); l.shadow.map = null; }
+  if (l.shadow.mapSize.x !== n) { l.shadow.mapSize.set(n, n); l.shadow.map?.dispose(); l.shadow.map = null; l.shadow.needsUpdate = true; }
 });
 
 /* ---------- plant scene: a quiet hall with a seamless floor ---------- */
