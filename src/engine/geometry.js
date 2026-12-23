@@ -4,7 +4,7 @@ import { M4, V3 } from './math.js';
 
 /** three.js geometry from {pos, norm, idx}. Triangles are turned to face along their normals, so that
     front and back are right for lighting and for cutaways. */
-export function toGeometry({pos,norm,idx}){
+export function toGeometry({pos,norm,idx,cap}){
   const P=(i,k)=>pos[idx[i]*3+k], N=(i,k)=>norm[idx[i]*3+k], out=new Uint32Array(idx);
   for(let i=0;i<idx.length;i+=3){
     const a=[0,1,2].map(k=>P(i+1,k)-P(i,k)), b=[0,1,2].map(k=>P(i+2,k)-P(i,k)), c=V3.crs(a,b);
@@ -13,6 +13,7 @@ export function toGeometry({pos,norm,idx}){
   const g=new BufferGeometry();
   g.setAttribute('position',new BufferAttribute(new Float32Array(pos),3));
   g.setAttribute('normal',new BufferAttribute(new Float32Array(norm),3));
+  if(cap) g.setAttribute('cap',new BufferAttribute(new Float32Array(cap),1));   // 1 on cut faces, see models/cutaway.js
   g.setIndex(new BufferAttribute(out,1));
   return g;
 }
@@ -69,11 +70,11 @@ export function gBox(w,h,d,ox,oy,oz){
   });
   return {pos:p,norm:n,idx:i};
 }
-/** Twice the sides for everything that should look round (bolts and rods keep theirs) */
-const fine=seg=>seg>=14?seg*2:seg;
+/** Twice the sides for everything large that should look round; r: its radius */
+const fine=(seg,r)=>seg>=14&&r>0.55?seg*2:seg;
 /* ---------- Cylinder / cone (along the Y axis, base at y=0) ---------- */
 export function gCyl(r1,r2,h,seg,capT,capB){
-  seg=fine(seg||24); capT=capT!==false; capB=capB!==false;
+  seg=fine(seg||24,Math.max(r1,r2)); capT=capT!==false; capB=capB!==false;
   const p=[],n=[],i=[];
   const slope=Math.atan2(r1-r2,h);
   const cs=Math.cos(slope), sn=Math.sin(slope);
@@ -100,7 +101,7 @@ export function gCyl(r1,r2,h,seg,capT,capB){
 }
 /* ---------- Sphere ---------- */
 export function gSph(r,seg,rings){
-  seg=fine(seg||20); rings=rings||14;
+  seg=fine(seg||20,r); rings=rings||14;
   const p=[],n=[],i=[];
   for(let y=0;y<=rings;y++){
     const v=y/rings, th=v*Math.PI, st=Math.sin(th), ct=Math.cos(th);
@@ -118,7 +119,7 @@ export function gSph(r,seg,rings){
 }
 /* ---------- Hemispherical dome (tank/vessel top) ---------- */
 export function gDome(r,seg,rings,flip){
-  seg=fine(seg||20); rings=rings||8;
+  seg=fine(seg||20,r); rings=rings||8;
   const p=[],n=[],i=[];
   for(let y=0;y<=rings;y++){
     const v=y/rings, th=v*Math.PI/2, st=Math.sin(th), ct=Math.cos(th);
@@ -136,13 +137,14 @@ export function gDome(r,seg,rings,flip){
   return {pos:p,norm:n,idx:i};
 }
 /* ---------- Torus (flange ring, gasket) ---------- */
-export function gTorus(R,r,seg,ring){
-  seg=fine(seg||24); ring=ring||10;
+/** a0…a1: part of the turn, for cutaway parts */
+export function gTorus(R,r,seg,ring,a0=0,a1=Math.PI*2){
+  seg=fine(seg||24,R); ring=ring||10;
   const p=[],n=[],i=[];
   for(let j=0;j<=ring;j++){
     const v=j/ring*Math.PI*2, cv=Math.cos(v), sv=Math.sin(v);
     for(let k=0;k<=seg;k++){
-      const u=k/seg*Math.PI*2, cu=Math.cos(u), su=Math.sin(u);
+      const u=a0+k/seg*(a1-a0), cu=Math.cos(u), su=Math.sin(u);
       p.push((R+r*cv)*cu, r*sv, (R+r*cv)*su);
       n.push(cv*cu, sv, cv*su);
     }
@@ -154,8 +156,8 @@ export function gTorus(R,r,seg,ring){
   return {pos:p,norm:n,idx:i};
 }
 /* ---------- Lathe (profile revolve): vessel, valve body, PV valve ---------- */
-export function gLathe(prof,seg){
-  seg=fine(seg||24);
+export function gLathe(prof,seg,a0=0,a1=Math.PI*2){
+  seg=fine(seg||24,Math.max(...prof.map(q=>q[0])));
   const p=[],n=[],i=[];
   const cut=prof.slice(1).map((b,j)=>{ const a=prof[j], dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1; return [dy/l,-dx/l]; });
   // shallow corners of the profile are rounded by shading, sharp ones (over 40 degrees) stay sharp
@@ -165,7 +167,7 @@ export function gLathe(prof,seg){
     const base=p.length/3;
     [[prof[j],at(nr,cut[j-1])],[prof[j+1],at(nr,cut[j+1])]].forEach(([q,m])=>{
       for(let k=0;k<=seg;k++){
-        const a=k/seg*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+        const a=a0+k/seg*(a1-a0), ca=Math.cos(a), sa=Math.sin(a);
         p.push(q[0]*ca,q[1],q[0]*sa); n.push(m[0]*ca,m[1],m[0]*sa);
       }
     });

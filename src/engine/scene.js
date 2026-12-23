@@ -7,7 +7,7 @@ export const SCENES = { schem: new Scene(), ship: new Scene() };
 const parts = new Map();
 export const SCENE = {
   /** o: name, geo, group ('schem' | 'ship'), pos, rot, scl, color [r,g,b] sRGB, finish (see materials.js),
-      alpha for gas and water, pick (can be clicked), vis, parent */
+      shadow: false for small parts that cast none, alpha for gas and water, pick (can be clicked), show: 'cut' | 'whole' (only with or without the cutaway view), parent */
   add(o) {
     const m = new Mesh(o.geo, MAT[o.finish || 'paint']);
     m.name = o.name;
@@ -17,8 +17,9 @@ export const SCENE = {
     // read by the materials for every object, see materials.js
     m.tint = new Color(); m.glow = 0; m.hi = 0; m.alpha = o.alpha ?? 1;
     paint(m, o.color || [.6, .65, .7]);
-    m.finish = o.finish || 'paint'; m.pick = !!o.pick; m.visible = o.vis !== false;
-    m.castShadow = m.receiveShadow = !MAT[m.finish].transparent;
+    m.finish = o.finish || 'paint'; m.pick = !!o.pick; m.show = o.show;
+    m.receiveShadow = !MAT[m.finish].transparent;
+    m.castShadow = m.receiveShadow && o.shadow !== false;
     parts.set(o.name, m);
     (o.parent || SCENES[o.group]).add(m);
     return m;

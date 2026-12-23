@@ -12,8 +12,9 @@ süreç hesapları doğru çalışmaya devam etmeli.
 | --- | --- |
 | Hata onarımı ([PR #4](https://github.com/MrHakan/inert-gas-simulator/pull/4)) | Yayında |
 | 1. Ortak kaynak ([PR #5](https://github.com/MrHakan/inert-gas-simulator/pull/5)) | Yayında |
-| 2. Çizim motoru | PR açık, kullanıcı onayı bekliyor |
-| 3–5 | Başlamadı, sıra 6. bölümde |
+| 2. Çizim motoru ([PR #6](https://github.com/MrHakan/inert-gas-simulator/pull/6)) | Yayında |
+| 3. Modeller ([PR #7](https://github.com/MrHakan/inert-gas-simulator/pull/7)) | Yayında |
+| 4–5 | Başlamadı, sıra 6. bölümde |
 
 `main`'e giden her değişiklik siteyi otomatik yayınlar.
 
@@ -23,6 +24,7 @@ süreç hesapları doğru çalışmaya devam etmeli.
 - **Tek dosya kuralı kalktı.** Site depodan, birden çok dosya olarak çalışır.
 - **Görünüm:** gerçekçi ışık ve malzeme, sade renk, kesitte teknik anlatım.
 - **İçerik:** iki sürüm eşit özellikte; her sürüm kendi fan, pompa ve basınç değerlerini korur.
+- **Yayın:** 2. aşamadan sonra kullanıcı, biten aşamanın PR'ını sormadan birleştirme izni verdi.
 
 ### Denizcilik pratiğine göre varsayımlar
 
@@ -104,20 +106,26 @@ Görüntüler: `docs/before/schem.webp` ve `docs/before/ship.webp`.
 
 ### Modeller (3. aşama)
 
-| Model | Sorun | Hedef |
-| --- | --- | --- |
-| Gemi (`buildShip`) | Düz levha ve kutular; pruva bir kutu, yaşam mahalli üst üste kutular | Tanker formu: yumru baş, borda ve güverte eğimi, köprüüstü, manifold vinci, küpeşte, güverte boruları |
-| Valfler (`addValve`) | Hepsi aynı gövde. Konum göstergesi çarkın üstünde küçük bir disk | Kelebek, geri tepme ve ayar valfi ayrı ayrı; pnömatik aktüatör; gövdeye bağlı gösterge |
-| Yıkayıcı (`geoScrubber*`) | Büyük oranda boş silindir | Venturi girişi, sprey katları, dolgu, demister ve su çıkışı kesitte görünsün |
-| Güverte su kilidi (`geoSeal*`) | İç yapı belirsiz | Daldırma borusu ve su seviyesi; geri basınçta suyun nasıl kilitlediği animasyonla |
-| P/V breaker (`geoPVBreaker`) | Basit kap | Sıvı kolonu basınçla hareket etsin |
-| Fanlar (`geoFan*`) | Fena değil | Kesitte dönen çark, kaplin, emiş kanatları |
-| IGG (`geoIGG`) | Kapalıyken neredeyse görünmüyor | Yanma odası, brülör, soğutma ceketi; kapalıyken de okunur gövde |
-| Tanklar (`geoTank*`) | Kafes içinde kahverengi blok | Perde ve stringer yapısı, sıvı yüzeyi, COW makinesi, merdiven, seviye ölçer |
-| Pompalar ve türbin | Kaba ama tanınıyor | Türbin, şaft ve pompa ilişkisi kesitte |
+Bütün makineler eğitim merkezlerindeki kesilmiş makineler gibi kurulur: gövdeden bir dilim çıkar, kesilen yüzler
+kırmızıdır. Kesit düğmesi kapanınca aynı makine kapalı gövdesiyle görünür.
 
-**Başarım.** Tam kalitede tesis sahnesi karede ~610, orta kalitede ~435 çizim çağrısı ister (258–368 bin üçgen, gölge
-geçişi dahil). Yinelenen parçalar için instancing kullanılmıyor. Gerçek ekran kartında ve telefonda kare hızı ölçülmedi.
+| Dosya | İçindekiler |
+| --- | --- |
+| `cutaway.js` | Kesit aracı (`Section`): dönel gövde, halka, salyangoz gövde, cıvata; kesik yüzleri kendisi çizer |
+| `equipment.js` | Kazan, yıkayıcı, fan, su kilidi, P/V breaker, P/V valfi, vent başlığı, O₂ analizörü |
+| `valves.js` | Kelebek, pnömatik ayar, geri tepme ve glob valf. Disk ve gösterge kapalıyken kırmızı, açıkken yeşil |
+| `pumps.js`, `igg.js`, `tanks.js` | Türbin, kargo pompası, kondenser, manifold; IGG; tanklar |
+| `hull.js` | Gemi: gövde, çift dip, perdeler, yaşam mahalli, baca, baş kasara, pervane, dümen |
+| `units.js` | Çok parçalı makineler; tesis ve gemi sahnesi aynı makineyi kullanır (gemidekilerin adı `s` ile başlar) |
+
+- **Su kilidi ve P/V breaker** sıvı kolonları tank basıncıyla hareket eder (1000 mmWG = 1 m su). Bu yalnızca
+  gösterimdir (`liquids`, `src/engine/animate.js`); simülasyon bu kolonları okumaz.
+- Gemideki valfler tesistekilerin eşidir (`twin`) ve onlarla birlikte açılıp kapanır.
+- Borudaki gaz akışı artık kapalı geri tepme valfinde de durur. Simülasyonun debisi zaten böyleydi.
+- Modeller genel tiptedir, belirli bir geminin çiziminden alınmadı.
+
+**Başarım.** Orta kalitede tesis sahnesi karede ~500, gemi sahnesi ~340 çizim çağrısı ister (gölge geçişi dahil ~400 bin
+üçgen). Yinelenen parçalar için instancing kullanılmıyor. Gerçek ekran kartında ve telefonda kare hızı ölçülmedi.
 
 ## 6. Önerilen sıra
 
@@ -125,8 +133,7 @@ Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
 
 1. **Ortak kaynak.** Bitti, bkz. 3. bölüm.
 2. **Çizim motoru.** Bitti, bkz. 5. bölüm.
-3. **Modeller.** Önce derslerin en çok kullandıkları: yıkayıcı, su kilidi, valfler, P/V breaker, tanklar. Sonra gemi,
-   en son pompalar ve IGG. *Bitti sayılır:* her model kesitte çalışma ilkesini anlatır.
+3. **Modeller.** Bitti, bkz. 5. bölüm.
 4. **Arayüz.** Yeni düzen, etiketler, simgeler, ders akışı, sınav, yazım. *Bitti sayılır:* 4. bölümdeki dokuz madde
    kapanır; 390, 1100 ve 1440 px genişlikte taşma yoktur.
 5. **Son kontrol.** Başarım, erişilebilirlik, gerçek telefon, README görüntüleri.
@@ -138,7 +145,7 @@ Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
   taşınırsa test de taşınır, gevşetilmez.
 - Eski bağlantılar ve kayıtlı ilerleme (localStorage) korunur. Dış sunucudan (CDN) kod yüklenmez.
 - Görsel iş, ekran görüntüsüne bakılmadan bitmiş sayılmaz. Taklit telefon gerçek telefon değildir, öyle de yazılmaz.
-- Canlıya almadan önce kullanıcıya önce/sonra görüntüsü gösterilir ve onayı alınır.
+- Her aşamada kullanıcıya önce/sonra görüntüsü gösterilir.
 - Türkçe v3'ü `kptomer-cell` katkı olarak ekledi (PR #3). Depoda lisans dosyası yok; three.js'in MIT lisansı
   `vendor/three.LICENSE` dosyasında.
 

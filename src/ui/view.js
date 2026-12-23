@@ -45,9 +45,12 @@ export function setScene(s){
   buildCamStrip();
   gotoCam(s==='ship'?'ship':'main');
 }
-/** In the cutaway view the starboard half of the ship is left out */
+/** In the cutaway view machines are opened and the starboard half of the ship is left out */
 export function applyVis(){
-  SCENE.get('hullM').visible=SCENE.get('deckPM').visible=!UIST.cut;
+  for(const n of SCENE.all()){
+    if(n.show) n.visible=(n.show==='cut')===UIST.cut;
+    if(n.cutaway) n.geometry=UIST.cut?n.cutaway:n.whole;
+  }
 }
 export function showPartInfo(key,silent){
   const p=PARTINFO[key];

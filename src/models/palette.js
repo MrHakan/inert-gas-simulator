@@ -15,7 +15,11 @@ export const C = {
   valve : hex2rgb('#6d757c'), wheel : hex2rgb('#b0362d'),
   water : hex2rgb('#2a7393'), waterL: hex2rgb('#3f9cc0'),
   gasIG : hex2rgb('#2fd6bd'), gasHC : hex2rgb('#ff8a2b'), gasAir: hex2rgb('#d6ecff'),
-  gasFlu: hex2rgb('#6b655f'), rust  : hex2rgb('#8a6a50'), ins   : hex2rgb('#d5d7d6')
+  gasFlu: hex2rgb('#6b655f'), rust  : hex2rgb('#8a6a50'), ins   : hex2rgb('#d5d7d6'),
+  copper: hex2rgb('#a9683c'), packing: hex2rgb('#cfc8b4'),
+  brass : hex2rgb('#b8914a'), cut   : hex2rgb('#c4402e'), primer: hex2rgb('#8d9793'),
+  igg   : hex2rgb('#5c7f95'), pump  : hex2rgb('#2f6f86'), turbine: hex2rgb('#6f7a84'), cargo : hex2rgb('#3d6f52'),
+  slop  : hex2rgb('#7a5a3c'), tankIn: hex2rgb('#8b8f8c')
 };
 
 /* do not build the same geometry over and over */
