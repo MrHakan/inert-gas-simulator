@@ -5,7 +5,7 @@ import {
   cameraPosition, color, float, fog, fract, fwidth, length, max, min, mix, mx_noise_float, normalize, oneMinus, positionLocal,
   positionWorld, positionWorldDirection, sin, sky, smoothstep, time, transformNormalToView, vec2, vec3
 } from '../../vendor/three.js';
-import { SH, shHB, shKeel } from '../models/ship.js';
+import { SH, shHB, shKeel } from '../models/hull.js';
 import { UIST } from '../ui/state.js';
 import { CAM } from './camera.js';
 import { SCENES } from './scene.js';

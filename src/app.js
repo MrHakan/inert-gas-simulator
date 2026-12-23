@@ -4,8 +4,6 @@ import { CAM } from './engine/camera.js';
 import { buildFlows, updateFlows } from './engine/flowfx.js';
 import { initRenderer, prepare, render, resize, showNoPicture } from './engine/render.js';
 import { _ } from './i18n.js';
-import { L, flow } from './models/layout.js';
-import { C } from './models/palette.js';
 import { buildSchematic } from './models/schematic.js';
 import { buildShip } from './models/ship.js';
 import { syncFlows } from './sim/flows.js';
@@ -70,10 +68,7 @@ export async function boot(draw=true){
   const steps=[
     [_('Modelling the plant line…'),buildSchematic],
     [_('Building the ship section model…'),buildShip],
-    [_('Connecting the scrubber water circuit…'),()=>{
-        flow('scrubspray',[[L.scrubX-1.6,7.2,0],[L.scrubX,1.1,0]],{type:'water'}).col=C.waterL;
-        buildFlows();
-     }],
+    [_('Connecting the scrubber water circuit…'),buildFlows],
     [_('Preparing the graphics…'),()=>draw&&initRenderer().catch(err=>{
         console.error(err);
         showNoPicture(_('This device supports neither WebGPU nor WebGL 2, so the 3D view cannot be shown. Lessons and controls work.'));

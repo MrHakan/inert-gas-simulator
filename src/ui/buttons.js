@@ -62,11 +62,11 @@ CV.addEventListener('click',e=>{
   const r=CV.getBoundingClientRect();
   const n=pickAt(e.clientX-r.left,e.clientY-r.top,r.width,r.height);
   if(!n)return;
-  const map={scrub:'scrubber',scrubnoz:'scrubber',shipscrub:'scrubber',seal:'seal',shipseal:'seal',
-    fan1:'fan1',fan2:'fan2',shipfan0:'fan1',shipfan1:'fan2',pvbreaker:'pvbreaker',shippvb:'pvbreaker',
+  const map={scrub:'scrubber',scrubnoz:'scrubber',sscrub:'scrubber',sscrubnoz:'scrubber',seal:'seal',sseal:'seal',
+    fan1:'fan1',fan2:'fan2',sfan1:'fan1',sfan2:'fan2',fanm1:'fan1',fanm2:'fan2',condenser:'condenser',sboiler:'boiler',pvbreaker:'pvbreaker',spvbreaker:'pvbreaker',
     boiler:'boiler',funnel:'boiler',analyser:'o2',presgauge:'press',venthead:'mast',shipvh:'mast',
     tk1:'tank1',tk2:'tank2',tk3:'tank3',pv1:'pvvalve',pv2:'pvvalve',pv3:'pvvalve',manifold:'manifold',shipmanifold:'manifold',
-    hull:'shiper',accom:'shiper',igg:'igg',iggflame:'igg',shipigg:'igg'};
+    hull:'shiper',accom:'shiper',igg:'igg',sigg:'igg'};
   const k=map[n.name]||(n.name.indexOf('p.')===0||n.name.indexOf('sp.')===0?'main':null);
   if(k)showPartInfo(k,true);
 });

@@ -1,6 +1,6 @@
 // Surface finishes. One material per finish; colour, glow and highlight are read from each object.
 import {
-  DoubleSide, MeshBasicNodeMaterial, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, abs, dot, float, frontFacing, mix, mx_noise_float,
+  DoubleSide, MeshBasicNodeMaterial, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, abs, attribute, dot, float, frontFacing, mix, mx_noise_float,
   normalView, oneMinus, positionLocal, positionViewDirection, positionWorld, pow, time, uniform, vec3, Color
 } from '../../vendor/three.js';
 
@@ -8,17 +8,21 @@ const own = (key, start) => uniform(start).onObjectUpdate(({ object }) => object
 export const tint = own('tint', new Color(1, 1, 1));
 const glow = own('glow', 0), hi = own('hi', 0), alpha = own('alpha', 1);
 
+const CUT_RED = vec3(0.55, 0.05, 0.028);
+
 const facing = abs(dot(normalView, positionViewDirection));
 const edge = pow(oneMinus(facing), 2.4);
-const emissive = tint.mul(glow).add(vec3(0.03, 0.40, 0.62).mul(hi).mul(edge.mul(3).add(0.22)));   // selected parts light up along their edges
+const emissive = tint.mul(glow).add(vec3(0.03, 0.40, 0.62).mul(hi).mul(edge.mul(3).add(0.06)));   // selected parts light up along their edges
 
-/** Opaque surface. Faint blotches in colour and gloss keep large surfaces from looking like plastic. */
-function solid(rough, metal, wear = 0.10) {
+/** Opaque surface. Faint blotches in colour and gloss keep large surfaces from looking like plastic.
+    sectioned: the cut faces of a cutaway part are red */
+function solid(rough, metal, wear = 0.10, sectioned = false) {
+  const cap = sectioned ? attribute('cap', 'float') : float(0);
   const m = new MeshStandardNodeMaterial({ side: DoubleSide });
   const blotch = mx_noise_float(positionLocal.mul(1.3)).mul(0.65).add(mx_noise_float(positionLocal.mul(7.0)).mul(0.35));
-  m.colorNode = tint.mul(blotch.mul(wear).add(1));
+  m.colorNode = mix(tint, CUT_RED, cap).mul(blotch.mul(wear).add(1));
   m.roughnessNode = float(rough).add(blotch.mul(0.12)).clamp(0.06, 1);
-  m.metalnessNode = float(metal);
+  m.metalnessNode = float(metal).mul(oneMinus(cap));
   m.emissiveNode = emissive;
   return m;
 }
@@ -54,7 +58,7 @@ function gas() {
 function flame() {
   const m = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
   const lick = mx_noise_float(positionLocal.mul(5).sub(vec3(time.mul(9), 0, 0)));
-  m.colorNode = mix(vec3(1.0, 0.30, 0.04), vec3(1.0, 0.78, 0.35), facing).mul(lick.mul(0.5).add(1)).mul(glow.mul(6));
+  m.colorNode = mix(vec3(0.9, 0.12, 0.01), vec3(1.0, 0.40, 0.06), facing).mul(lick.mul(0.5).add(1)).mul(glow.mul(2.2));
   m.opacityNode = facing.mul(0.9);
   return m;
 }
@@ -72,11 +76,11 @@ export const MAT = {
   matt     : solid(0.82, 0.0, 0.16),  // deck paint, floor plates
   steel    : solid(0.42, 0.85),       // bare or galvanised steel
   stainless: solid(0.24, 1.0, 0.05),
+  paintCut : solid(0.46, 0.0, 0.10, true),   // the same two on cutaway parts
+  steelCut : solid(0.42, 0.85, 0.10, true),
   hot      : solid(0.72, 0.35, 0.30), // uptake: heat-stained steel
   oil      : solid(0.10, 0.0, 0.0),   // crude oil
   pipe     : clear(0.13, 0.92, 0.12), // pipe with its gas flow shown
-  vessel   : clear(0.10, 0.88, 0.10), // vessel in cutaway view
-  shell    : clear(0.66, 1.0, 0.35), // casing that must stay readable while its inside shows through
   water    : water(),
   gas      : gas(),
   flame    : flame()

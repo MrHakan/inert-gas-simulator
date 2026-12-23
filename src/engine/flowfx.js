@@ -1,7 +1,7 @@
 // Moving gas, steam, cargo and water: streaks in the pipes, clouds in the tanks, plumes at the vents, spray in the scrubber
 import {
   BufferAttribute, Color, Mesh, MeshBasicNodeMaterial, PlaneGeometry, SRGBColorSpace, SpriteNodeMaterial, Vector3, abs, attribute, dot,
-  fract, hash, instanceIndex, length, max, mix, mx_noise_float, normalView, oneMinus, positionViewDirection, positionWorld, pow, sin, smoothstep, time, uniform,
+  float, fract, hash, instanceIndex, length, max, mix, mx_noise_float, normalView, oneMinus, positionViewDirection, positionWorld, pow, sin, smoothstep, time, uniform,
   uv, vec2, vec3
 } from '../../vendor/three.js';
 import { FLOWS } from '../models/layout.js';
@@ -10,7 +10,7 @@ import { gTube, toGeometry } from './geometry.js';
 import { hex2rgb } from './math.js';
 import { SCENES } from './scene.js';
 
-const GASCOL = { flue: C.gasFlu, ig: C.gasIG, hc: C.gasHC, air: C.gasAir, vent: C.gasIG, tank: C.gasIG,
+const GASCOL = { bubbles: hex2rgb('#eafcff'), flue: C.gasFlu, ig: C.gasIG, hc: C.gasHC, air: C.gasAir, vent: C.gasIG, tank: C.gasIG,
                  water: C.waterL, steam: hex2rgb('#f2f7fc'), oil: hex2rgb('#c98a3c') };
 const own = (key, start) => uniform(start).onObjectUpdate(({ object }) => object[key]);
 const tint = own('tint', new Color()), run = own('run', 0), dir = own('dir', 1), rate = own('rate', 1), dense = own('dense', 1);
@@ -46,7 +46,7 @@ function sprites(position, size, opacity) {
   m.positionNode = position; m.scaleNode = size; m.colorNode = tint; m.opacityNode = opacity;
   return m;
 }
-const half = own('half', new Vector3()), high = own('high', 1);
+const half = own('half', new Vector3()), high = own('high', 1), wide = own('wide', 1);
 
 /** Gas drifting about in a tank: a box of half size `half` around the object */
 const drift = k => sin(time.mul(rnd(k).mul(0.35).add(0.12)).add(rnd(k + 1).mul(6.283)));
@@ -63,8 +63,16 @@ const PLUME = (() => {
 /** Water falling through the scrubber, from height `high` down to the object */
 const SPRAY = (() => {
   const fall = fract(time.mul(rnd(0).mul(0.5).add(0.9)).add(rnd(1)));
-  const r = rnd(2).sqrt().mul(1.45), a = rnd(3).mul(6.283);
+  const r = rnd(2).sqrt().mul(wide), a = rnd(3).mul(6.283);
   return sprites(vec3(sin(a).mul(r), high.mul(oneMinus(fall.mul(fall).add(fall).mul(0.5))), sin(a.add(1.571)).mul(r)), vec2(0.045, 0.42), puff.mul(0.75));
+})();
+
+/** Gas bubbling up through water, spreading out to a ring of radius `wide` */
+const BUBBLES = (() => {
+  const rise = fract(time.mul(rnd(0).mul(0.5).add(0.9)).add(rnd(1))), a = rnd(2).mul(6.283).add(sin(time.mul(3).add(rnd(4).mul(6.283))).mul(0.12));
+  const r = mix(float(0.36), wide.mul(rnd(3).mul(0.6).add(0.4)), rise.sqrt()), q = length(uv().sub(0.5)).mul(2);
+  return sprites(vec3(sin(a).mul(r), high.mul(rise), sin(a.add(1.571)).mul(r)), rnd(5).mul(0.10).add(0.06).mul(rise.mul(0.7).add(0.6)),
+    smoothstep(1.0, 0.86, q).mul(smoothstep(0.35, 0.9, q).mul(0.75).add(0.18)));
 })();
 
 function cluster(material, count, at, o) {
@@ -80,7 +88,8 @@ export function buildFlows() {
     const F = FLOWS[k], a = F.pts[0], b = F.pts.at(-1), s = SCENES[F.scene];
     const lo = [0, 1, 2].map(i => Math.min(...F.pts.map(p => p[i]))), up = [0, 1, 2].map(i => Math.max(...F.pts.map(p => p[i])));
     if (F.type === 'tank') F.fx = [cluster(CLOUD, 26, lo.map((v, i) => (v + up[i]) / 2), { half: new Vector3(...lo.map((v, i) => (up[i] - v) / 2)) })];
-    else if (F.type === 'water') F.fx = [cluster(SPRAY, 170, [(lo[0] + up[0]) / 2, lo[1], 0], { high: up[1] - lo[1] })];
+    else if (F.type === 'water') F.fx = F.layers.map(([y, high, wide = 1.45]) => cluster(SPRAY, Math.round((60 + 60 * high) * wide / 1.45), [a[0], y, a[2]], { high, wide }));
+    else if (F.type === 'bubbles') F.fx = [cluster(BUBBLES, 70, a, { high: b[1] - a[1], wide: F.r })];
     else if (F.type === 'vent') F.fx = F.len > 4 ? [tube(inside(F)), plume([b[0], b[1] - 1.6, b[2]], 6)] : [plume(a, 3.2)];
     else F.fx = k === 'vent' ? [tube(F), plume([b[0], b[1] - 0.7, b[2]], 3.6)] : [tube(F)];
     F.fx.forEach(m => { m.visible = false; m.tint = new Color(); m.run = 0; m.dir = 1; m.rate = 1; m.dense = F.type === 'steam' ? 0.45 : 1; s.add(m); });
