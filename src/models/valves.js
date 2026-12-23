@@ -70,7 +70,7 @@ function geoPlug(r) { const g = new GB(); g.at(gCyl(r * 0.34, r * 0.52, r * 0.34
 export function addValve(key, label, pos, axis, r, group, { type = 'butterfly', tank, twin } = {}) {
   const model = { butterfly: butterflyBody(r, false), control: butterflyBody(r, true), check: checkBody(r), globe: globeBody(r) }[type];
   const body = addCut({ name: 'v.' + key, pos, rot: AXIS[axis], color: type === 'control' ? C.blue : C.valve, group, pick: true }, type + r, model);
-  const add = (name, geo, at, rot, color, finish) => SCENE.add({ name: name + '.' + key, geo: mk(name + type + r, () => geo(r)), pos: at, rot, color, finish, parent: body, shadow: name === 'vw' });
+  const add = (name, geo, at, rot, color, finish) => SCENE.add({ name: name + '.' + key, geo: mk(name + type + r, () => geo(r)), pos: at, rot, color, finish, parent: body, detail: name !== 'vw' });
   const v = { open: 0, tgt: 0, spin: 0, tank, name: label, body, lamps: [], twins: [], pose() {} };
   if (twin) VALVES[twin].twins.push(v); else VALVES[key] = v;
   if (type === 'check') {

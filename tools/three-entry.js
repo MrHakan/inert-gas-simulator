@@ -1,6 +1,6 @@
 // What the simulator uses of three.js. "npm run vendor" bundles it into vendor/three.js.
 export {
-  ACESFilmicToneMapping, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, HemisphereLight, Mesh, MeshBasicNodeMaterial,
+  ACESFilmicToneMapping, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial,
   MeshPhysicalNodeMaterial, MeshStandardNodeMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster,
   RenderPipeline, Scene, SphereGeometry, SpriteNodeMaterial, SRGBColorSpace, Vector2, Vector3, WebGPURenderer
 } from 'three/webgpu';

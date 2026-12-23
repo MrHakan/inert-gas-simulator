@@ -3,6 +3,8 @@
 A 3D training simulator for the **inert gas system (IGS) of a crude oil tanker** that runs in the browser: the
 plant and the ship in 3D, a process model and a complete training programme, in English and Turkish.
 
+![A lesson on a computer and on a phone](docs/screens.webp)
+
 Based on SOLAS II-2 Reg. 4.5.5, FSS Code Chapter 15 and ISGOTT 6.
 
 | Edition | Address | Plant data |

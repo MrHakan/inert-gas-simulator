@@ -5,11 +5,11 @@ import { hex2rgb } from '../engine/math.js';
 import { SCENE } from '../engine/scene.js';
 import { _ } from '../i18n.js';
 import { FAN, PVB, SEAL, geoAnalyser, geoFunnel, geoGasBottles, geoGauge, geoLadder, geoSupport } from './equipment.js';
-import { L, STATIONS, addCut, flow, part, pipe } from './layout.js';
+import { L, STATIONS, addCut, flow, part, pipe, pipes } from './layout.js';
 import { C, mk } from './palette.js';
 import { PUMP, condenserShell, geoCondenserTubes, geoManifold, geoPumpDeck } from './pumps.js';
 import { geoTankBox, geoTankInside, tankShell } from './tanks.js';
-import { blower, cargoPump, gasGenerator, pvBreaker, pvValveOf, scrubber, steamBoiler, ventHeadOf, waterSeal } from './units.js';
+import { blower, cargoPump, gasGenerator, pvBreaker, pvValves, scrubber, steamBoiler, ventHeadOf, waterSeal } from './units.js';
 import { addValve } from './valves.js';
 
 export function buildSchematic(){
@@ -131,19 +131,20 @@ export function buildSchematic(){
   part('press',{t:[0.6,7.2,0],d:8,th:-0.3,ph:0.20},[pg]);
 
   /* ================= CARGO TANKS — 6 pairs + 1 slop pair ================= */
+  const inCargo=[], inSlop=[], pvAt=[], tees=[], drops=[];
   STATIONS.forEach(st=>{
     const W=st.slop?L.slopW:L.tankW;
     // deck main → P/S branch tees
-    pipe('p.brT'+st.lbl,[[st.x,L.mainY,-L.tankZ],[st.x,L.mainY,L.tankZ]],0.26,C.pipe,G,0);
+    tees.push([[st.x,L.mainY,-L.tankZ],[st.x,L.mainY,L.tankZ]]);
     [['P',-1,st.p],['S',1,st.s]].forEach(([side,sg,idx])=>{
       const z=sg*L.tankZ, tk=idx+1;
       const id=st.slop?'sl':'cg', H=L.tankH, D=L.tankD;
       const sh=addCut({name:'tk'+tk,pos:[st.x,0,z],color:st.slop?C.slop:C.maroon,group:G,pick:true},id+'Sh',tankShell(W,H,D));
-      SCENE.add({name:'tks'+tk,geo:mk(id+'In',()=>geoTankInside(W,H,D,0.8,false)),pos:[st.x,0,z],color:C.tankIn,group:G});
+      (st.slop?inSlop:inCargo).push([st.x,0,z]);
       SCENE.add({name:'tkg'+tk,geo:mk(id+'Gl',()=>geoTankBox(W-0.2,H-0.2,D-0.2)),pos:[st.x,0.1,z],color:C.gasAir,alpha:0.20,finish:'gas',group:G});
       SCENE.add({name:'tko'+tk,geo:mk(id+'Oi',()=>geoTankBox(W-0.26,1,D-0.26)),pos:[st.x,0.12,z],scl:[1,0.001,1],color:hex2rgb('#2a1d12'),finish:'oil',group:G});
       // branch drop pipe + valve
-      pipe('p.br'+tk,[[st.x,L.mainY,z],[st.x,L.tankH+0.15,z]],0.22,C.pipe,G,0.35);
+      drops.push([[st.x,L.mainY,z],[st.x,L.tankH+0.15,z]]);
       addValve('tk'+tk, _('{0}{1} Branch Valve', st.lbl, side),[st.x,L.mainY,sg*1.28],'z',0.28,G,{tank:idx});
       flow('br'+tk,[[st.x,L.mainY-0.2,z],[st.x,L.tankH+0.3,z]],{type:'ig',r:0.14});
       // in-tank mixing
@@ -153,13 +154,17 @@ export function buildSchematic(){
            {type:'tank',r:0.14,speed:0.35});
       // P/V valve
       const pvz=sg*(L.tankZ+L.tankD*0.42);
-      pvValveOf('pv'+tk,G,[st.x+W*0.28,L.tankH,pvz],0.8);
+      pvAt.push([st.x+W*0.28,L.tankH,pvz]);
       flow('pv'+tk,[[st.x+W*0.28,L.tankH+1.3,pvz],[st.x+W*0.28,L.tankH+2.9,pvz]],{type:'vent',r:0.16});
       addLabel(st.lbl+side,[st.x,L.tankH,z],{key:'tank'+(st.slop?'S':''),scene:'schem',small:true,off:[0,-13]});
       part('tank'+tk,{t:[st.x,2.8,z],d:16,th:-0.55,ph:0.26},[sh]);
     });
     part('st'+st.lbl,{t:[st.x,2.8,0],d:22,th:-0.55,ph:0.28},[]);
   });
+  [['cg',L.tankW,inCargo],['sl',L.slopW,inSlop]].forEach(([id,W,each])=>SCENE.add({name:id+'inside',geo:mk(id+'In',()=>geoTankInside(W,L.tankH,L.tankD,0.8,false)),each,color:C.tankIn,group:G}));
+  pvValves('pvv',G,pvAt,0.8);
+  pipes('p.brT',tees,0.26,C.pipe,G,0);
+  pipes('p.br',drops,0.22,C.pipe,G,0);
   addLabel(_('Cargo Tanks — 6 pairs (P/S)'),[19.9,L.tankH+2.6,0],{key:'tank',scene:'schem',off:[0,0]});
   addLabel(_('Slop Tanks'),[3.8,L.tankH+2.0,0],{key:'tankS',scene:'schem',small:true,off:[0,0]});
   part('tanks',{t:[17.6,3.2,0],d:52,th:-0.55,ph:0.30},[]);
@@ -232,8 +237,8 @@ export function buildSchematic(){
   const suckZ=PZ+3.6;
   pipe('p.suct',[[L.pumpX[0]+1.1,0.45,suckZ],[33.6,0.45,suckZ]],0.34,C.cargo,G,0.7);
   L.pumpX.forEach((px,k)=>pipe('p.sb'+(k+1),[[px+1.3,0.45,suckZ],[px+1.3,0.32,PZ+0.98],[px+0.95,0.32,PZ+0.68]],0.24,C.cargo,G,0.4));
+  pipes('p.su',STATIONS.map(st=>[[st.x,0.45,suckZ],[st.x,0.45,-L.tankZ-L.tankD*0.35]]),0.20,C.cargo,G,0);
   STATIONS.forEach(st=>{
-    pipe('p.su'+st.lbl,[[st.x,0.45,suckZ],[st.x,0.45,-L.tankZ-L.tankD*0.35]],0.20,C.cargo,G,0.3);
     flow('su'+st.lbl,[[st.x,0.45,-L.tankZ],[st.x,0.45,suckZ],[L.pumpX[0]+1.3,0.45,suckZ]],
          {type:'oil',r:0.16,speed:1.0});
   });

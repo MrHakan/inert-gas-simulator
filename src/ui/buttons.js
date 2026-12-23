@@ -58,13 +58,13 @@ $('alarmTop').addEventListener('click',e=>{ const d=e.target.closest('button')?.
   else if(d){ setPanel('mon'); showTab('mon'); $('alarmBox').scrollIntoView({block:'start',behavior:'smooth'}); } });
 
 /* ---- a click on the model opens the card of that equipment ---- */
-const PART={scrubnoz:'scrubber',scrub:'scrubber',seal:'seal',fan1:'fan1',fan2:'fan2',fanm1:'fan1',fanm2:'fan2',condenser:'condenser',boiler:'boiler',funnel:'boiler',pvbreaker:'pvbreaker',igg:'igg',
+const PART={scrubnoz:'scrubber',scrub:'scrubber',seal:'seal',fan1:'fan1',fan2:'fan2',fanm1:'fan1',fanm2:'fan2',condenser:'condenser',boiler:'boiler',funnel:'boiler',pvbreaker:'pvbreaker',pvv:'pvvalve',igg:'igg',
   analyser:'o2',presgauge:'press',venthead:'mast',shipvh:'mast',manifold:'manifold',shipmanifold:'manifold',hull:'shiper',accom:'shiper'};
 CV.addEventListener('click',e=>{
   const r=CV.getBoundingClientRect(), n=pickAt(e.clientX-r.left,e.clientY-r.top,r.width,r.height)?.name;
   if(!n)return;
   const [,valve]=/^v\.s?(\w+)$/.exec(n)||[], own=PART[n]||PART[n.slice(1)];               // on board the names begin with s
-  const k=own||(valve&&!/^(tk|stm)/.test(valve)?valve:/^(p|sp)\./.test(n)?'main':/^s?turb/.test(n)?'turbine':/^s?pump/.test(n)?'pumps':/^s?pv\d/.test(n)?'pvvalve':/^(s?tank|tk)\d/.test(n)?'tank':null);
+  const k=own||(valve&&!/^(tk|stm)/.test(valve)?valve:/^(p|sp)\./.test(n)?'main':/^s?turb/.test(n)?'turbine':/^s?pump/.test(n)?'pumps':/^(s?tank|tk)\d/.test(n)?'tank':null);
   if(k) showPartInfo(k,true);
 });
 
