@@ -1,23 +1,23 @@
-// Colours and mesh cache
-import { makeMesh } from '../engine/gl.js';
+// Colours and geometry cache
+import { toGeometry } from '../engine/geometry.js';
 import { hex2rgb } from '../engine/math.js';
 
 export const C = {
-  steel : hex2rgb('#8d9aac'), steelD: hex2rgb('#5b6777'), steelL: hex2rgb('#aab6c6'),
-  pipe  : hex2rgb('#78859a'), pipeD : hex2rgb('#59657a'),
-  green : hex2rgb('#2f8054'), greenD: hex2rgb('#1d5c3b'),
-  yellow: hex2rgb('#d8a622'), yellowD:hex2rgb('#a17c16'),
-  scrub : hex2rgb('#a6c8d9'), scrubD: hex2rgb('#77a2b7'),
-  red   : hex2rgb('#b8443f'), maroon: hex2rgb('#8f4a47'),
-  dark  : hex2rgb('#39424f'), deck  : hex2rgb('#4b5665'),
-  hull  : hex2rgb('#2c3744'), boot  : hex2rgb('#6d2a28'),
-  white : hex2rgb('#d6dde6'), blue  : hex2rgb('#3f6fa8'),
-  valve : hex2rgb('#5a6676'), wheel : hex2rgb('#b8403c'),
-  water : hex2rgb('#2f6d94'), waterL: hex2rgb('#4d97c2'),
-  gasIG : hex2rgb('#3ee0c8'), gasHC : hex2rgb('#fb923c'), gasAir: hex2rgb('#cfe6f7'),
-  gasFlu: hex2rgb('#7c8697'), orange: hex2rgb('#e07b2c'), amber : hex2rgb('#f0a92c'),
-  glass : hex2rgb('#6fa8c4'), rust  : hex2rgb('#7a5136'), ins   : hex2rgb('#c9cdd2')
+  steel : hex2rgb('#9da2a6'), steelD: hex2rgb('#5f666d'), steelL: hex2rgb('#c9cdd0'),
+  pipe  : hex2rgb('#a9b1b6'), pipeD : hex2rgb('#8d979d'),
+  green : hex2rgb('#3d7f5c'), greenD: hex2rgb('#2a5a42'),
+  yellow: hex2rgb('#d6a31e'), yellowD:hex2rgb('#a87f18'),
+  scrub : hex2rgb('#b3c3ca'), scrubD: hex2rgb('#a7b0b5'),
+  red   : hex2rgb('#b0362d'), maroon: hex2rgb('#7d3b30'),
+  dark  : hex2rgb('#3a3f45'), deck  : hex2rgb('#6a3a30'),
+  hull  : hex2rgb('#2b323b'), boot  : hex2rgb('#8c3128'),
+  white : hex2rgb('#e6e6e0'), blue  : hex2rgb('#3a6ea6'),
+  valve : hex2rgb('#6d757c'), wheel : hex2rgb('#b0362d'),
+  water : hex2rgb('#2a7393'), waterL: hex2rgb('#3f9cc0'),
+  gasIG : hex2rgb('#2fd6bd'), gasHC : hex2rgb('#ff8a2b'), gasAir: hex2rgb('#d6ecff'),
+  gasFlu: hex2rgb('#6b655f'), rust  : hex2rgb('#8a6a50'), ins   : hex2rgb('#d5d7d6')
 };
-/* mesh cache — do not rebuild the same geometry over and over */
-const MESH = {};
-export function mk(key,fn){ if(!MESH[key]) MESH[key]=makeMesh(fn()); return MESH[key]; }
+
+/* do not build the same geometry over and over */
+const GEO = {};
+export function mk(key,fn){ return GEO[key]??=toGeometry(fn()); }

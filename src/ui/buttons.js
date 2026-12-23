@@ -1,5 +1,5 @@
 // Buttons, keyboard, drawers
-import { CV } from '../engine/gl.js';
+import { CV } from '../engine/camera.js';
 import { pickAt } from '../engine/labels.js';
 import { _ } from '../i18n.js';
 import { HELPDOC, REFCARD } from '../lessons/index.js';
@@ -65,7 +65,7 @@ CV.addEventListener('click',e=>{
   const map={scrub:'scrubber',scrubnoz:'scrubber',shipscrub:'scrubber',seal:'seal',shipseal:'seal',
     fan1:'fan1',fan2:'fan2',shipfan0:'fan1',shipfan1:'fan2',pvbreaker:'pvbreaker',shippvb:'pvbreaker',
     boiler:'boiler',funnel:'boiler',analyser:'o2',presgauge:'press',venthead:'mast',shipvh:'mast',
-    tk1:'tank1',tk2:'tank2',tk3:'tank3',pv1:'pvvalve',pv2:'pvvalve',pv3:'pvvalve',manifold:'manifold',
+    tk1:'tank1',tk2:'tank2',tk3:'tank3',pv1:'pvvalve',pv2:'pvvalve',pv3:'pvvalve',manifold:'manifold',shipmanifold:'manifold',
     hull:'shiper',accom:'shiper',igg:'igg',iggflame:'igg',shipigg:'igg'};
   const k=map[n.name]||(n.name.indexOf('p.')===0||n.name.indexOf('sp.')===0?'main':null);
   if(k)showPartInfo(k,true);

@@ -2,4 +2,5 @@
 import { mount } from './ui/markup.js';
 
 mount();
-await import('./app.js');
+const { boot } = await import('./app.js');
+await boot();

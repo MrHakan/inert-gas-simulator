@@ -32,7 +32,7 @@ export function gotoCam(k){
   const p=(UIST.scene==='ship'&&PARTS[sk])?PARTS[sk]:PARTS[k];
   if(!p||!p.cam)return;
   const c=p.cam; CAM.goto(c.t,c.d,c.th,c.ph,1.15);
-  PICK.sel=k;
+  PICK.sel=k==='main'&&UIST.scene==='schem'?null:k;      // there it is the overview, nothing is singled out
   [...$('camstrip').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
 }
 /* ---------------------------------------------------------------------------
@@ -45,22 +45,15 @@ export function setScene(s){
   buildCamStrip();
   gotoCam(s==='ship'?'ship':'main');
 }
+/** In the cutaway view the starboard half of the ship is left out */
 export function applyVis(){
-  const ship=UIST.scene==='ship';
-  SCENE.showGroup('ship',ship);
-  SCENE.showGroup('schem',!ship);
-  if(ship){
-    const m=SCENE.get('hullM'), d=SCENE.get('deckPM');
-    if(m)m.vis=!UIST.cut;
-    if(d)d.vis=!UIST.cut;
-    const cf=SCENE.get('cutface'); if(cf)cf.vis=UIST.cut;
-  }
+  SCENE.get('hullM').visible=SCENE.get('deckPM').visible=!UIST.cut;
 }
 export function showPartInfo(key,silent){
   const p=PARTINFO[key];
   if(!p){ if(PARTS[key])gotoCam(key); return; }
-  PICK.sel=key;
   if(PARTS[key]&&!silent) gotoCam(key);
+  PICK.sel=key;
   const tip=$('tip');
   tip.innerHTML='<h5>'+H(p.n)+'</h5>'+H(p.d)+
     (p.tags?'<div class="tg">'+p.tags.map(t=>'<span>'+H(t)+'</span>').join('')+'</div>':'');

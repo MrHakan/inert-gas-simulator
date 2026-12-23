@@ -4,6 +4,11 @@
   "type": "module",
   "scripts": {
     "start": "node _srv.js",
-    "test": "node tests/lessons.mjs"
+    "test": "node tests/lessons.mjs",
+    "vendor": "esbuild tools/three-entry.js --bundle --minify --format=esm --legal-comments=eof --outfile=vendor/three.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
   }
 }

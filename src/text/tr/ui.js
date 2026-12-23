@@ -73,10 +73,8 @@ export default {
   'Title': 'Başlık',
 
   // engine/gl.js
-  'WebGL is not supported. Please use an up-to-date browser (Chrome / Edge / Firefox).': 'WebGL desteklenmiyor. Lütfen güncel bir tarayıcı kullanın (Chrome / Edge / Firefox).',
 
   // engine/geometry.js
-  '32-bit index support missing, geometry may be clipped': '32-bit index desteği yok, geometri kırpılabilir',
 
   // models/schematic.js
   'Boiler / Flue Gas Source': 'Kazan / Baca Gazı Kaynağı',
@@ -607,7 +605,9 @@ export default {
   'Copying was blocked by the browser — use Print instead': 'Kopyalama tarayıcı tarafından engellendi — Yazdır seçeneğini kullanın',
 
   // app.js
-  'Preparing the geometry engine…': 'Geometri motoru hazırlanıyor…',
+  'Preparing the graphics…': 'Grafikler hazırlanıyor…',
+  'The graphics card stopped responding. Reload the page to see the 3D view again; your progress is saved.': 'Ekran kartı yanıt vermeyi bıraktı. 3B görünüm için sayfayı yenileyin; ilerlemeniz kayıtlı.',
+  'This device supports neither WebGPU nor WebGL 2, so the 3D view cannot be shown. Lessons and controls work.': 'Bu cihaz WebGPU ve WebGL 2 desteklemiyor, 3B görünüm gösterilemiyor. Dersler ve kumandalar çalışır.',
   'Modelling the plant line…': 'Tesis hattı modelleniyor…',
   'Building the ship section model…': 'Gemi kesit modeli oluşturuluyor…',
   'Connecting the scrubber water circuit…': 'Yıkayıcı su devresi bağlanıyor…',
@@ -616,7 +616,6 @@ export default {
   'Ready.': 'Hazır.',
   'SYSTEM': 'SİSTEM',
   'IGS training simulator started': 'IGS eğitim simülatörü başlatıldı',
-  'Error: {0}': 'Hata: {0}',
 
   // lessons/lessons.js
   'CHECK': 'KONTROL',

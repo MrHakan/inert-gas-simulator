@@ -44,8 +44,10 @@ async function load(lang, plant) {
   for (const k in env) Object.defineProperty(globalThis, k, { value: env[k], configurable: true, writable: true });
   console.warn = e => problems.push(e);
   console.error = (...e) => problems.push(e.pop());
-  await import('../src/app.js');
-  for (let k = 0; k < 40 && queue.length; k++) queue.shift()();   // the boot sequence
+  const { boot } = await import('../src/app.js');
+  let ready = false;
+  boot(false).then(() => ready = true, e => { throw e; });
+  while (!ready) { queue.shift()?.(); await new Promise(setImmediate); }
   const from = f => import(`../src/${f}.js`);
   return Object.assign({}, ...await Promise.all(['sim/sim', 'sim/valves', 'sim/commands', 'lessons/index', 'ui/state', 'ui/lessons', 'engine/animate', 'plant/index'].map(from)));
 }

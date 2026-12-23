@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const root = import.meta.dirname;
 // Other devices on the network can reach this server, so it hands out the site and nothing else.
-const SITE = /^(index\.html|IGS-3D-[\w-]+\.html|tr\/index\.html|src\/[\w./-]+\.(js|css))$/;
+const SITE = /^(index\.html|IGS-3D-[\w-]+\.html|tr\/index\.html|(src|vendor)\/[\w./-]+\.(js|css))$/;
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
 http.createServer((rq, rs) => {

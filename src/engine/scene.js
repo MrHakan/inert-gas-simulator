@@ -1,26 +1,31 @@
-// Scene graph
-import { M4 } from './math.js';
+// The two three.js scenes (plant line, ship) and their parts by name
+import { Color, Mesh, SRGBColorSpace, Scene } from '../../vendor/three.js';
+import { MAT } from './materials.js';
 
+export const SCENES = { schem: new Scene(), ship: new Scene() };
+
+const parts = new Map();
 export const SCENE = {
-  nodes:[], byName:{}, groups:{},
-  add(o){
-    const n=Object.assign({
-      name:'n'+this.nodes.length, mesh:null, pos:[0,0,0], rot:[0,0,0], scl:[1,1,1],
-      color:[.6,.65,.7], alpha:1, emis:0, hi:0, vis:true, group:'misc',
-      layer:0, pick:false, mm:M4.create(), nm:new Float32Array(9), dirty:true
-    },o);
-    this.nodes.push(n);
-    this.byName[n.name]=n;
-    (this.groups[n.group]=this.groups[n.group]||[]).push(n);
-    return n;
+  /** o: name, geo, group ('schem' | 'ship'), pos, rot, scl, color [r,g,b] sRGB, finish (see materials.js),
+      alpha for gas and water, pick (can be clicked), vis, parent */
+  add(o) {
+    const m = new Mesh(o.geo, MAT[o.finish || 'paint']);
+    m.name = o.name;
+    m.position.set(...o.pos || [0, 0, 0]);
+    m.rotation.set(...o.rot || [0, 0, 0], 'ZYX');
+    m.scale.set(...o.scl || [1, 1, 1]);
+    // read by the materials for every object, see materials.js
+    m.tint = new Color(); m.glow = 0; m.hi = 0; m.alpha = o.alpha ?? 1;
+    paint(m, o.color || [.6, .65, .7]);
+    m.finish = o.finish || 'paint'; m.pick = !!o.pick; m.visible = o.vis !== false;
+    m.castShadow = m.receiveShadow = !MAT[m.finish].transparent;
+    parts.set(o.name, m);
+    (o.parent || SCENES[o.group]).add(m);
+    return m;
   },
-  get(n){ return this.byName[n]; },
-  showGroup(g,v){ (this.groups[g]||[]).forEach(n=>n.vis=v); },
-  setColor(n,c){ const o=this.byName[n]; if(o)o.color=c; },
-  clear(){ this.nodes.length=0; this.byName={}; this.groups={}; }
+  get: name => parts.get(name),
+  all: () => parts.values()
 };
-export function upd(n){
-  M4.trs(n.mm,n.pos,n.rot,n.scl);
-  M4.nrm3(n.nm,n.mm);
-  n.dirty=false;
-}
+
+/** Colour of a part, sRGB values 0..1 */
+export function paint(m, [r, g, b]) { m.tint.setRGB(r, g, b, SRGBColorSpace); }

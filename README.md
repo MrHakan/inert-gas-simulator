@@ -12,6 +12,9 @@ Based on SOLAS II-2 Reg. 4.5.5, FSS Code Chapter 15 and ISGOTT 6.
 
 Both editions have the same features and lessons. The old addresses (`IGS-3D-….html`) forward to the new ones.
 
+The 3D view uses WebGPU, or WebGL 2 where WebGPU is missing. Picture quality adapts to the device; without either
+the lessons and controls work without a picture.
+
 ## Running it locally
 
 ```bash
@@ -33,6 +36,7 @@ There is no build step; the browser loads the files as they are.
 | `src/lessons/lessons.js` | Structure and logic of the lessons, shared by both languages |
 | `src/sim/` | Process simulation, valve commands, plant set-ups |
 | `src/models/`, `src/engine/` | 3D models and drawing |
+| `vendor/three.js` | The parts of [three.js](https://threejs.org) r188 (MIT) that are used, bundled by `npm run vendor` |
 | `src/ui/` | Interface |
 
 ## What is in it
