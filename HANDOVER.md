@@ -72,7 +72,7 @@ Kargo kontrol odası ekranı gibi: sakin gri zemin, renk yalnızca anlam taşıd
 | --- | --- |
 | Fildişi levha | Ekipman adı (gemi panolarındaki kazınmış etiketler gibi) |
 | Mavi | Seçili olan ya da kumanda edilebilen |
-| Sarı, kırmızı | Uyarı, alarm. Göstergenin rengi alarm sisteminden gelir (`src/ui/instruments.js`), kendi eşiği yoktur |
+| Sarı, kırmızı | Uyarı, alarm. Ana göstergelerin rengi alarm sisteminden gelir (`src/ui/instruments.js`); alarmı olmayan baca gazı O₂'si ile tank değerleri sınır değere bakar |
 | Yeşil | Yalnızca "doğru yanıt", "geçti", "izin verilebilir" |
 
 - **Ders bölmesi** (`renderDock`, `src/ui/lessons.js`): ne yapılacak, hangi ekipmanda, orada hangi değer değişiyor
@@ -83,7 +83,7 @@ Kargo kontrol odası ekranı gibi: sakin gri zemin, renk yalnızca anlam taşıd
   tıklama kaybolmaz. Panellere `innerHTML` ile yazmayın.
 - **Yazı tipleri ve simgeler** depoda: National Park ve IBM Plex Sans Condensed (`vendor/fonts`), Lucide simgeleri
   (`src/ui/icons.js`). Dış sunucudan hiçbir şey yüklenmez.
-- **Yazım:** Türkçe metinlerdeki eksik kesme işaretleri düzeltildi (78 yer). Derslerde ekranı anlatan üç cümle yeni
+- **Yazım:** Türkçe metinlerdeki eksik kesme işaretleri düzeltildi (78 yer). Derslerde ekranı anlatan iki cümle yeni
   ekrana uyarlandı; teknik bilgi değişmedi.
 
 Başlangıçtaki dokuz bulgunun hepsi kapandı: en küçük yazı 12 px, metin karşıtlığı en az 4,5:1, bütün düğmeler
