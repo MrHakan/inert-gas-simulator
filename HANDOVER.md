@@ -8,63 +8,56 @@ süreç hesapları doğru çalışmaya devam etmeli.
 
 ## 1. Şu anki durum
 
-[PR #4](https://github.com/MrHakan/inert-gas-simulator/pull/4) (`claude/phone-and-physics`) **bozuk olanı
-onarır, görünümü yenilemez.** Yenileme bunun üstüne kurulmalı. İçindekiler:
+| Aşama | Durum |
+| --- | --- |
+| Hata onarımı ([PR #4](https://github.com/MrHakan/inert-gas-simulator/pull/4)) | Yayında |
+| 1. Ortak kaynak | PR açık, kullanıcı onayı bekliyor |
+| 2–5 | Başlamadı, sıra 6. bölümde |
 
-- Daha ilk adımda kendini kapatan dersler onarıldı. İngilizcede 37 hedefin 11'ine ulaşılamıyordu.
-- Süreç modeli düzeltildi: O₂ > %8 kesmesi, arızalı analizör, atmosfer vent valfi, yavaş cihazda basınç salınımı.
-- Telefonda sayfa açılır hale geldi, yan paneller çekmece oldu.
-- `_srv.js`, aynı ağdaki herkesin bilgisayardaki herhangi bir dosyayı okumasına izin veriyordu. Artık yalnızca iki
-  simülatör sayfasını veriyor.
-- `tests/lessons.mjs` eklendi ve yayından önce çalışıyor.
-
-PR birleştirilmediyse yeni dalı `claude/phone-and-physics` üstünden aç, birleştirildiyse `main` üstünden.
 `main`'e giden her değişiklik siteyi otomatik yayınlar.
 
-### Denizcilik pratiğine göre onay bekleyen varsayımlar
+### Kullanıcının kararları (23 Aralık 2026)
 
-| Varsayım | Yer |
-| --- | --- |
-| Yüksek O₂ kesmesi, okuma 30 s sürerse çalışır | `SET.o2TripDly` |
-| Beslemesiz güverte su kilidi saatler içinde boşalır | `advance()`, `sealTgt` |
-| SCN-3 (İngilizce): pompaların LOW LOW kesmesi baypas edilmiş | `faults.copBypass` |
+- **Motor:** three.js'in WebGPU sürümü, bütün olanaklarıyla. WebGPU olmayan cihazda WebGL 2'ye düşer.
+- **Tek dosya kuralı kalktı.** Site depodan, birden çok dosya olarak çalışır.
+- **Görünüm:** gerçekçi ışık ve malzeme, sade renk, kesitte teknik anlatım.
+- **İçerik:** iki sürüm eşit özellikte; her sürüm kendi fan, pompa ve basınç değerlerini korur.
+
+### Denizcilik pratiğine göre varsayımlar
+
+| Varsayım | Yer | Durum |
+| --- | --- | --- |
+| Yüksek O₂ kesmesi, okuma 30 s sürerse çalışır | `o2TripDly`, `src/plant/common.js` | Onaylandı |
+| Beslemesiz güverte su kilidi saatler içinde boşalır (alarm: gaz akarken ~4 saat, dururken ~33 saat) | `sealTgt`, `src/sim/sim.js` | Onaylanmadı, doğru değer soruldu |
+| SCN-3: pompaların LOW LOW kesmesi baypas edilmiş | `s3`, `src/lessons/lessons.js` | Onaylanmadı, doğru anlatım soruldu |
 
 ## 2. Dosyalar ve araçlar
 
-| Dosya | İçerik |
+Klasör düzeni README'de. Kısaca: `src/plant` tesis verisi, `src/text/<dil>` bütün metinler, `src/lessons/lessons.js`
+ortak ders mantığı, `src/sim` süreç, `src/models` ile `src/engine` 3D, `src/ui` arayüz. Derleme adımı yoktur.
+
+| Araç | İşi |
 | --- | --- |
-| `IGS-3D-Training-Simulator.html` | İngilizce sürüm, 5.600 satır, 348 KB. Gemiye özel değerler. v3 özellikleri yok. |
-| `IGS-3D-Egitim-Simulatoru.html` | Türkçe v3, 6.850 satır, 436 KB. Genel eğitim değerleri. |
-| `tests/lessons.mjs` | Bütün dersleri tarayıcısız oynatır (yaklaşık 20 s). `node tests/lessons.mjs` |
-| `tools/screens.cjs` | Bütün kameraların ve ana ekranların görüntüsünü alır. `node tools/screens.cjs <klasör> [tr\|en]` |
+| `node tests/lessons.mjs` | Bütün dersleri iki sürümde de tarayıcısız oynatır, metinleri denetler (yaklaşık 5 s) |
+| `node tools/screens.cjs <klasör> [tr\|en]` | Bütün kameraların ve ana ekranların görüntüsünü alır |
 | `docs/before/*.webp` | Yenileme öncesi görüntüler: `schem` (tesis), `ship` (gemi), `ui` (arayüz) |
 
-Her HTML dosyası tek başına çalışır: CSS, WebGL 1 motoru, geometri, simülasyon, dersler ve arayüz içindedir.
-Kütüphane yoktur. Kod numaralı bölümlere ayrılmıştır (`BÖLÜM 1…19` / `SECTION 1…19`):
+## 3. Ortak kaynak (1. aşama)
 
-- **2–4** WebGL çekirdeği, geometri üreticileri, sahne, kamera, etiketler
-- **5–7** ekipman modelleri, tesis yerleşimi (`buildSchematic`), gemi (`buildShip`)
-- **9** süreç simülasyonu (`SIM`), **11** dersler (`COURSE`)
-- **15** arayüz, **16–18** animasyon, çizim, ana döngü
+İki ayrı HTML dosyası tek kaynağa indi. Dil (`<html lang>`) ile tesis (`data-plant`) birbirinden bağımsızdır.
 
-## 3. Önce çözülmesi gereken yapı sorunu
-
-İki sürüm aynı motorun ayrı kopyaları. Metinler ayıklandığında bile Türkçede İngilizcede olmayan yaklaşık 1.500
-satır kod var. Yenilemeyi iki dosyada ayrı ayrı yapmak işi ikiye katlar ve sürümleri daha da uzaklaştırır.
-
-**Öneri:** ortak kaynak (`src/`) ve bağımlılıksız küçük bir `build.mjs`. Çıktı yine iki adet tek dosyalık,
-çevrimdışı çalışan HTML olur; adresler ve dosya adları değişmez. Dil ile tesis verisi ayrı tutulur, çünkü
-birbirinden bağımsızdır:
-
-| | İngilizce | Türkçe |
+| | İngilizce (`ship`) | Türkçe (`generic`) |
 | --- | --- | --- |
 | Fan kapasitesi | 13.150 m³/h | 8.000 m³/h |
 | Kargo pompası | 3.500 m³/h | 4.200 m³/h |
 | Basınç LOW / LOW LOW / HIGH (mmWG) | 200 / 100 / 1530 | 100 / 50 / 2000 |
 | Tank P/V açma, P/V breaker (mmWG) | 1700, +1890 / −630 | 1400, +2000 / −700 |
-| Yalnız bu sürümde | LOW LOW'da 2 dk sonra pompa kesmesi, kontrol havası arızası, kesmede uptake kapanıp vent açılması | IGG, kilitlemeler, tank başına basınç, ısıl nefes, H₂S, giriş izni, alarm onayı, puanlama, kayıt defteri, kalıcı ilerleme |
+| Yalnız bu tesiste | LOW LOW'da 2 dk sonra pompa kesmesi, kontrol havası arızası, kesmede uptake kapanıp vent açılması | — |
 
-Birleşince İngilizce sürüm v3 özelliklerini de alır. README bunu zaten "sonraki iş" olarak vaat ediyor.
+- Türkçe sürümün eskisiyle aynı davrandığı 440 anlık kayıtla doğrulandı: süreç değerleri, alarmlar, puanlama ve rapor
+  birebir aynı. Tek metin farkı, eklenen "IG kalitesi ve kargo kirlenmesi" dersi.
+- İngilizcenin gemisinde IGG verisi yok; 6.000 m³/h genel eğitim değeridir ve derste öyle yazar.
+- Ders metinlerindeki sayılar tesise aittir. Bir dili öbür tesisle açmak metinle göstergeyi çeliştirir.
 
 ## 4. Bulgular: arayüz
 
@@ -119,20 +112,12 @@ Kesit tarafında deniz çizilmemeli ya da kameralar kesitin içine alınmalı.
 **Başarım.** Tesis sahnesi 250 parçayı tek tek çiziyor (94'ü saydam, 78 bin üçgen). Yinelenen parçalar için
 instancing kullanılmıyor. Gerçek ekran kartında ve telefonda kare hızı ölçülmedi.
 
-### Çizim motoru kararı
-
-- **three.js'i HTML'e gömmek (önerilen).** Gölge, fiziksel malzeme, ortam ışığı, instancing hazır gelir. Mevcut
-  geometri üreticileri diziler ürettiği için taşınabilir. Bedeli dosya boyutu; gerçek artış ilk denemede ölçülmeli.
-  Çevrimdışı ve tek dosya kuralı korunur, CDN kullanılmaz.
-- **Mevcut motoru büyütmek.** Dosya küçük kalır ama gölge, malzeme ve instancing elle yazılır.
-
 ## 6. Önerilen sıra
 
 Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
 
-1. **Ortak kaynak.** `src/` + `build.mjs`, İngilizcenin v3'e yükselmesi. *Bitti sayılır:* iki çıktı da testten geçer,
-   3. bölümdeki tesis değerleri korunur.
-2. **Çizim motoru.** Işık, gölge, malzeme, deniz ve kamera hatası; modeller aynı kalır. *Bitti sayılır:*
+1. **Ortak kaynak.** Bitti, bkz. 3. bölüm.
+2. **Çizim motoru.** three.js WebGPU: ışık, gölge, malzeme, deniz ve kamera hatası; modeller aynı kalır. *Bitti sayılır:*
    `tools/screens.cjs` görüntülerinde her kamera konusunu gösterir.
 3. **Modeller.** Önce derslerin en çok kullandıkları: yıkayıcı, su kilidi, valfler, P/V breaker, tanklar. Sonra gemi,
    en son pompalar ve IGG. *Bitti sayılır:* her model kesitte çalışma ilkesini anlatır.
@@ -145,14 +130,15 @@ Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
 - Simülasyon değerleri ve ders metinlerindeki teknik bilgiler, kullanıcı onayı olmadan değişmez.
 - Her değişiklikten sonra `node tests/lessons.mjs`. Test ders oynatıcısının ve `SIM`'in adlarını kullanır; kod
   taşınırsa test de taşınır, gevşetilmez.
-- Sayfa çevrimdışı ve tek dosya olarak çalışmaya devam eder. Eski bağlantılar ve kayıtlı ilerleme (localStorage) korunur.
+- Eski bağlantılar ve kayıtlı ilerleme (localStorage) korunur. Dış sunucudan (CDN) kod yüklenmez.
 - Görsel iş, ekran görüntüsüne bakılmadan bitmiş sayılmaz. Taklit telefon gerçek telefon değildir, öyle de yazılmaz.
 - Canlıya almadan önce kullanıcıya önce/sonra görüntüsü gösterilir ve onayı alınır.
-- Türkçe v3'ü `kptomer-cell` katkı olarak ekledi (PR #3). Depoda lisans dosyası yok; three.js gömülürse MIT lisans
+- Türkçe v3'ü `kptomer-cell` katkı olarak ekledi (PR #3). Depoda lisans dosyası yok; three.js eklenince MIT lisans
   metni de eklenmeli.
 
 ## 8. Kullanıcıya sorulacaklar
 
-1. three.js gömülsün mü? (Öneri: evet)
-2. Görünüm gerçekçi mi olsun, teknik çizim gibi mi? (Öneri: gerçekçi ışık ve malzeme, sade renk, kesitte teknik anlatım)
-3. 1. bölümdeki üç varsayım gemideki pratiğe uyuyor mu?
+1. Besleme kesilince güverte su kilidi gerçekte ne kadar sürede alarm seviyesine iner?
+2. SCN-3'te vakum nasıl oluşsun: kesme arızalı mı olsun, yoksa senaryo pompaların durmasını mı öğretsin?
+3. Serbest işletme alıştırmasında (Türkçe `s0`, 1. madde) O₂ analizörünü açıp kalibre etme adımı eksik; onsuz güverte
+   izolasyonu kilitli kalıyor. Eklensin mi? İngilizcede var.
