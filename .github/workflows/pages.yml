@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Play every lesson
+        run: node tests/lessons.mjs
+
       - name: Assemble site
         run: |
           mkdir -p _site _site/tr

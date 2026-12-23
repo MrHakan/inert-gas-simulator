@@ -53,6 +53,9 @@ then browse to <http://localhost:8733> (English) or <http://localhost:8733/tr> (
 connected gas volume, tank atmospheres per tank, the boiler-load / flue-gas-O₂ relationship, the steam
 system and the cargo pumps, alarms, automatic shutdowns and a trend recorder.
 
+**Phone and tablet** — the lesson list and the instrument panel open as side drawers (☰ and ⚙); drag with one
+finger to rotate and pinch to zoom.
+
 **Free operation control station** — valves, blowers, cargo pumps, steam dump, the branch valve of each
 of the 14 tanks, operating modes, preset states and injectable faults, so the plant can be run
 without following a lesson.
@@ -112,6 +115,16 @@ Keyboard: `Space` play/pause · `←` `→` previous/next step · `L` labels · 
 `W` wireframe · `S` sea · `G` schematic/ship view · `R` reset camera · `Esc` close window.
 
 Progress is kept in the page only in the English edition; the Turkish v3 edition stores it in the browser.
+
+## Tests
+
+```bash
+node tests/lessons.mjs
+```
+
+Plays every lesson of both editions without a browser, at a normal pace and on a slow device at 4× speed, and
+fails if a lesson cannot reach its goal. It also checks the O₂ cut-off, the vent valve, a faulty analyser and a
+stopped plant. No dependencies; the Pages workflow runs it before publishing.
 
 ## Publishing
 
