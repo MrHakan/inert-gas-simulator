@@ -6,7 +6,8 @@
 <title>IGS Eğitim Simülatörü</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- media="print": bağlantı yavaş ya da yokken sayfanın açılmasını bekletmez -->
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* ============================================================
    IGS 3D EĞİTİM SİMÜLATÖRÜ — Stil Katmanı
@@ -679,6 +680,46 @@ table.iglog td,table.iglog th{font-size:11px;padding:4px 6px;white-space:nowrap}
 #btnSnd.on{background:#0e3a4d;border-color:#2b7fa8}
 .leftfoot{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;color:var(--muted)}
 .leftfoot button{margin-left:auto;padding:3px 8px;font-size:10px}
+
+/* ============================================================
+   TELEFON VE TABLET
+   ============================================================ */
+/* Üst çubuk 1282 px istiyordu; telefonlar sayfayı o genişliğe açıp yalnızca karanlık köşesini gösteriyordu */
+@media (max-width:1320px){.tbtn .hl{display:none}}
+@media (max-width:980px){
+  #app{height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #topbar{gap:6px;padding:6px 8px;min-width:0;min-height:52px}
+  #topbar .sep,.brand small{display:none}
+  #modeChip{min-width:0;flex:0 1 auto}
+  #modeTxt{overflow:hidden;text-overflow:ellipsis}
+  .tbtn{min-width:40px;min-height:40px;justify-content:center}
+  #main{grid-template-columns:minmax(0,1fr)}
+  #left.mshow,#right.mshow{width:min(340px,88vw)}
+  .doc table{display:block;overflow-x:auto}
+}
+@media (max-width:640px){
+  #topbar{flex-wrap:wrap}
+  .brand>div:last-child{display:none}
+  #modeChip{flex:1}
+  #topbar>.spacer{flex:0 0 100%;height:0}
+  #topbar>.tbtn{flex:1}
+  #hud{right:60px;max-width:none}
+  .hud-card p{max-height:24vh;overflow-y:auto}
+  #playbar{height:auto;flex-wrap:wrap;gap:8px 6px;padding:9px 12px}
+  #progWrap{order:-1;flex:1 0 100%}
+  #playbar .spd{margin-left:auto}
+  .spd button{min-height:32px;padding:3px 6px}
+  .pbtn,.pbtn.primary{width:42px;height:40px}
+  .vbtn{width:42px;height:38px}
+  #camstrip{bottom:104px;max-width:calc(100% - 24px)}
+  .cbtn{min-height:34px}
+  .cbtn2{padding:7px 9px;flex:1 1 auto;min-width:min-content;white-space:nowrap}
+  #modal{padding:8px}
+  .mbox{max-height:calc(100dvh - 16px);border-radius:12px}
+  .mhead,.mbody,.mfoot{padding:12px 14px}
+  .mfoot{flex-wrap:wrap}
+  .mhead .x{min-width:40px;min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -705,8 +746,8 @@ table.iglog td,table.iglog th{font-size:11px;padding:4px 6px;white-space:nowrap}
     <div class="sep"></div>
     <div id="modeChip"><span class="dot"></span><span id="modeTxt">SİSTEM HAZIR</span></div>
     <div id="mobBtns">
-      <button class="tbtn" id="mobL">☰</button>
-      <button class="tbtn" id="mobR">⚙</button>
+      <button class="tbtn" id="mobL" title="Dersler" aria-label="Dersler">☰</button>
+      <button class="tbtn" id="mobR" title="Göstergeler ve kumanda" aria-label="Göstergeler ve kumanda">⚙</button>
     </div>
     <div class="spacer"></div>
     <button class="tbtn" id="btnFlam" title="Yanıcılık diyagramı">🔥 <span class="hl">Yanıcılık Diyagramı</span></button>
@@ -2805,6 +2846,7 @@ const SET = {                       // sistem ayar / emniyet değerleri
   o2Deliver   : 5.0,                // besleme hattı max O2 (%hac.)
   o2TankMax   : 8.0,                // tank atmosferi max O2 (%hac.)
   o2AlarmHi   : 8.0,                // yüksek O2 alarmı + otomatik kesme
+  o2TripDly   : 30,                 // güverte valfi kapanmadan önce yüksek O2 bu kadar sürmeli (s)
   pressLo     : 100,                // düşük basınç alarmı (mmWG)
   pressLoTrip : 50,                 // çok düşük — güverte izolasyon kapanır
   pressHi     : 2000,               // yüksek basınç alarmı (mmWG)
@@ -2849,7 +2891,7 @@ const SIM = {
     fan1:false, fan2:false, scrubPump:false, sealPump:false,
     scrubW:0, sealW:100, pvbW:85, power:true, analyser:true
   },
-  o2Raw:20.9, o2Sup:20.9, igTemp:28, press:0, flow:0, flowIGG:0,
+  o2Raw:20.9, o2Gas:20.9, o2Sup:20.9, igTemp:28, press:0, flow:0, flowIGG:0,
   pumps:[], strip:{run:false,cap:260},
   steamDump:0, steamP:1, steamDemand:0.12, cargoQ:0, loadRate:12500, shoreConn:false,
   regAuto:false, regCmd:0.6, pressSP:700,   // gaz ayar valfi otomatik basınç kontrolü
@@ -2877,7 +2919,7 @@ const SIM = {
       vol:d.v, inj:0, mode:'dilution', washed:false,
       tg:this.tAir, dTg:0, conn:false, pvent:false, pvLift:0, pvUp:false, airIn:0
     }));
-    this.press=0; this.o2Sup=20.9; this.o2Raw=20.9; this.ambient=this.tAir; this.igTemp=this.ambient;
+    this.press=0; this.o2Sup=20.9; this.o2Gas=20.9; this.o2HiT=0; this.o2Raw=20.9; this.ambient=this.tAir; this.igTemp=this.ambient;
     this.flow=0; this.flowIGG=0; this.trip=null; this.hist=[]; this.log=[]; this.alarms={};
     this.ack={}; this.silenced=false;
     this.fanAir=false; this.boiler=0.20; this.airIn=0; this.airEvent=false;
@@ -2895,7 +2937,21 @@ const SIM = {
   },
 
   /* -------------------------------------------------------------------- */
+  /* Kısa alt adımlar: yavaş cihaz ya da 4x hız, hızlı cihazla aynı tesis davranışını vermeli */
   step(dt){
+    const n=Math.max(1,Math.ceil(dt/4));
+    for(let k=0;k<n;k++) this.advance(dt/n);
+  },
+
+  /** Baca gazı O2: düşük kazan yükü fazla hava, yani yüksek O2 demektir */
+  flueO2(){
+    let o2=1.8 + 9.5*Math.pow(1-clamp(this.boiler,0,1),1.55);
+    if(this.faults.boilerLow) o2=Math.max(o2,9.6);
+    if(this.faults.combustion) o2+=3.4;
+    return o2;
+  },
+
+  advance(dt){
     const e=this.eq;
     this.t+=dt;
 
@@ -2907,7 +2963,8 @@ const SIM = {
     /* --- 1. Yıkayıcı ve su kilidi su devreleri --- */
     const scrubTgt = e.scrubPump ? (this.faults.scrubWater?18:100) : 0;
     e.scrubW += clamp(scrubTgt-e.scrubW, -dt*22, dt*22);
-    const sealTgt = this.faults.sealWater ? 22 : (e.sealPump?100:(e.sealW>0?e.sealW-dt*1.2:0));
+    const sealTgt = this.faults.sealWater ? 22 : (e.sealPump?100:Math.max(0,e.sealW-dt*(this.flow>100?0.004:0.0005)));
+    // Besleme kesilince kilit suyunu korur: gaz akışı yavaşça sürükler, duran tesis neredeyse hiç kaybetmez.
     e.sealW += clamp(sealTgt-e.sealW, -dt*9, dt*9);
     e.sealW = clamp(e.sealW,0,100);
 
@@ -2938,11 +2995,7 @@ const SIM = {
 
     /* --- 2. Baca gazı kompozisyonu (kazan yüküne bağlı) --- */
     // Düşük kazan yükü = fazla hava = yüksek O2. Yüksek yük = düşük O2.
-    const load=clamp(this.boiler,0,1);
-    let o2raw = 1.8 + 9.5*Math.pow(1-load,1.55);
-    if(this.faults.boilerLow) o2raw = Math.max(o2raw, 9.6);
-    if(this.faults.combustion) o2raw += 3.4;
-    this.o2Raw = e.uptake>0.05 ? o2raw : 20.9;
+    this.o2Raw = e.uptake>0.05 ? this.flueO2() : 20.9;
 
     /* --- 2b. Gaz ayar valfi otomatik basınç kontrolü --- */
     if(this.regAuto && !this.trip){
@@ -3006,12 +3059,13 @@ const SIM = {
     }
     this.igTemp += clamp(tTgt-this.igTemp, -dt*9, dt*9);
 
-    /* --- 5. Besleme O2 (analizör okuması) --- */
+    /* --- 5. Besleme O2: gazın kendisi (o2Gas) ve analizörün gösterdiği (o2Sup) --- */
     let o2s;
     if(this.fanAir) o2s=20.9;
-    else if(!srcOK) o2s=lerp(this.o2Sup,20.9,clamp(dt*0.02,0,1));  // akış yok: numune hattı havayla dolar
+    else if(!srcOK) o2s=lerp(this.o2Gas,20.9,clamp(dt*0.02,0,1));  // akış yok: numune hattı havayla dolar
     else o2s = fanShare*(this.o2Raw + 0.25) + (1-fanShare)*G.o2;    // yıkayıcıda hafif hava sızıntısı payı
-    if(this.faults.o2Sensor) o2s=1.2;      // arızalı analizör: gerçek dışı düşük okuma
+    this.o2Gas += clamp(o2s-this.o2Gas, -dt*2.2, dt*2.2);
+    if(this.faults.o2Sensor) o2s=1.2;      // arızalı analizör: gerçek dışı düşük okuma, gazın kendisi değişmez
     this.o2Sup += clamp(o2s-this.o2Sup, -dt*2.2, dt*2.2);
 
     /* --- 5b. O₂ analizörü: güç, ısınma ve kalibrasyon durumu --- */
@@ -3025,7 +3079,7 @@ const SIM = {
     const P_ATM=10330;                                   // 1 atm ≈ 10330 mmWG
     // Girdi: kaynaktan geçen debi (su kilidi + geri tepme + güverte izolasyon açıksa)
     const toDeck = srcOK && e.deckiso>0.05 && e.nonret>0.05 && e.sealW>SET.sealLo*0.5
-                 ? this.flow*clamp(e.deckiso,0,1) : 0;
+                 ? this.flow*clamp(e.deckiso,0,1)*(1-clamp(e.vent,0,1)) : 0;   // açık vent valfi gazı atmosfere gönderir
     // Basınca maruz bağlı gaz hacmi: güverte ana hattı + açık tankların gaz boşlukları
     // Tank gaz sıcaklığı hava sıcaklığını gecikmeli izler; sıcaklık değişimi = termal nefes alma
     let vConn=60, vAll=60, toTanks=0, thermV=0;
@@ -3040,12 +3094,13 @@ const SIM = {
     });
     // Çıkışlar (m³/h) — kaçak daima dışarı doğru, sıfır basınçta durur
     const leak = Math.max(this.press,0)*0.012 + (this.press>5? vConn*0.0004 : 0);
-    let out = leak, airIn=0;
+    let out = leak, airIn=0, gP=0.012;      // gP: m³/h / mmWG
     // Mast riser: ÇİFT YÖNLÜ. Pozitif basınçta gaz çıkar, negatifte atmosferden HAVA girer.
     if(e.mast>0.05){
       const kM=(26000*clamp(e.mast,0,1))/700;        // m³/h her mmWG için (vent kapasitesi)
       const qM=kM*this.press;
       if(qM>0) out+=qM; else airIn+=-qM;
+      gP+=kM;
     }
     if(this.press>SET.pvOpen)  out += (this.press-SET.pvOpen)*18;    // tank P/V valfleri kalkar
     if(this.press>SET.pvbOpen) out += (this.press-SET.pvbOpen)*90;   // P/V breaker devreye girer
@@ -3055,10 +3110,13 @@ const SIM = {
     // Kargo hareketleri
     const draw = (this.op==='discharge')? this.cargoQ  : 0;  // pompalar çeker → gaz hacmi büyür
     const push = (this.op==='load')?      this.loadRate : 0;  // kıyıdan gelir → gaz hacmi küçülür
+    if(this.press>SET.pvOpen||this.press<SET.pvVac)   gP+=18;
+    if(this.press>SET.pvbOpen||this.press<SET.pvbVac) gP+=90;
     const netQ = toDeck + push + airIn - out - draw;     // m³/h
     // Basınca maruz etkin hacim: güverte ana hattı + açık tanklar (kapalı tanklar kendi basıncını taşır)
     const vEff = vConn;
     let dP = P_ATM*(netQ*(dt/3600) + thermV)/Math.max(vEff,25);
+    dP /= 1+P_ATM*gP*(dt/3600)/Math.max(vEff,25);   // örtük adım: küçük hacim açık ventle salınmaz, dengeye oturur
     dP = clamp(dP,-600,600);            // büyük zaman adımlarında salınımı önler
     this.press += dP;
     this.press = clamp(this.press,-900,2600);
@@ -3068,7 +3126,7 @@ const SIM = {
     if(this.press<SET.pvOpen*0.9) this.pvUp=false;
 
     /* --- 7. Tank atmosferleri --- */
-    const gasIn = this.fanAir?20.9:this.o2Sup;
+    const gasIn = this.fanAir?20.9:this.o2Gas;
     const nDrain = this.tanks.filter(t=>t.valve>0.05&&t.level>0.002).length;
     this.tanks.forEach(t=>{
       const vg = t.vol*(1-t.level);                       // gaz hacmi
@@ -3079,7 +3137,7 @@ const SIM = {
         this.airEvent=true;
       }
       if(t.valve>0.05 && toDeck>0 && this.press>-50){
-        const share = this.flow*clamp(t.valve,0,1)/Math.max(toTanks,1);
+        const share = toDeck*clamp(t.valve,0,1)/Math.max(toTanks,1);
         const dV = share*(dt/3600);                       // bu adımda giren m³
         t.inj += dV;
         const x = dV/Math.max(vg,1);
@@ -3207,9 +3265,11 @@ const SIM = {
     if(srcOn&&!this.fanAir&&this.o2Sup>SET.o2Deliver+0.05)
       A.o2sup={l:this.o2Sup>SET.o2AlarmHi?'a':'w',
         m:'Besleme O₂ yüksek — '+this.o2Sup.toFixed(1)+'% (limit '+SET.o2Deliver+'%)'};
-    if(srcOn&&!this.fanAir&&this.o2Sup>SET.o2AlarmHi){
+    // Analizör başlatmadan sonra gazı biraz gecikmeyle izler; kesme bu yüzden kalıcı okumada çalışır
+    this.o2HiT = (srcOn&&!this.fanAir&&this.o2Sup>SET.o2AlarmHi) ? (this.o2HiT||0)+dt : 0;
+    if(this.o2HiT>SET.o2TripDly){
       A.o2trip={l:'a',m:'O₂ > 8% — güverteye gaz beslemesi otomatik kesildi'};
-      if(e.deckiso>0){ e.deckiso=0; this.event('TRIP','Yüksek O₂ (>8%) — güverte izolasyon valfi otomatik kapandı','t'); }
+      if(VALVES.deckiso.tgt>0){ this.vset('deckiso',0); this.event('TRIP','Yüksek O₂ (>8%) — güverte izolasyon valfi otomatik kapandı','t'); }
     }
     if(this.op!=='gasfree'&&this.op!=='idle'){
       const bad=this.tanks.filter(t=>t.o2>SET.o2TankMax&&t.inj>200);
@@ -3285,10 +3345,10 @@ const SIM = {
     let trip=null;
     if(fanOn&&!this.fanAir&&e.scrubW<SET.scrubLo*0.62) trip='Yıkayıcı su beslemesi kaybı';
     else if(srcOn&&this.igTemp>SET.tempHi+12) trip='Aşırı gaz sıcaklığı';
-    else if(e.sealW<SET.sealLo*0.55) trip='Güverte su kilidi seviye kaybı';
+    else if(srcOn&&e.sealW<SET.sealLo*0.55) trip='Güverte su kilidi seviye kaybı';
     if(trip&&!this.trip){
       this.trip=trip; this.tripT=this.t; this.tripCount=(this.tripCount||0)+1;
-      e.fan1=false; e.fan2=false; e.deckiso=0; e.reg=0;
+      e.fan1=false; e.fan2=false; this.vset('deckiso',0); this.vset('reg',0);
       this.event('TRIP','OTOMATİK KESME: '+trip+' — fanlar durdu, güverte izolasyonu kapandı','t');
     }
     if(this.trip) A.trip={l:'a',m:'SİSTEM KESİLDİ: '+this.trip};
@@ -3307,6 +3367,9 @@ const SIM = {
     }
     this.alarms=A;
   },
+
+  /** valf hedefini ve ekipman durumunu birlikte ayarlar; yalnızca eq yazılırsa valf bir sonraki karede geri açılır */
+  vset(k,v){ if(typeof VALVES!=='undefined'&&VALVES[k]) VALVES[k].tgt=clamp(v,0,1); this.eq[k]=v; },
 
   event(tag,msg,lvl){
     this.log.unshift({tm:this.clock(),tag,msg,lvl:lvl||'i'});
@@ -3820,8 +3883,8 @@ const COURSE = [
      act:()=>{ SIM.eq.scrubPump=true; SIM.op='startup'; }},
     {t:'2 — Su kilidi beslemesini aç', d:'Su kilidi seviyesi normale gelene kadar bekleyin. Seviye alarmının temizlendiğini görün.', cam:'seal', manual:true,
      act:()=>{ SIM.eq.sealPump=true; }},
-    {t:'3 — Baca gazı izolasyon valfini aç', d:'Kazan uptake hattından gaz alınmaya başlanır. Hat ısınır.', cam:'uptake', manual:true,
-     act:()=>{ V('uptake',1); }},
+    {t:'3 — Baca gazı izolasyon valfini aç', d:'Kazan uptake hattından gaz alınmaya başlanır. Hat ısınır. Buhar dump kazanı yükte tutar; böylece baca gazı O₂ değeri düşük kalır.', cam:'uptake', manual:true,
+     act:()=>{ V('uptake',1); SIM.steamDump=0.9; }},
     {t:'4 — Atmosfer vent valfini aç', d:'Gaz güverteye değil, atmosfere yönlendirilir. Kalite doğrulanana kadar bu böyle kalır.', cam:'reg', manual:true,
      act:()=>{ V('vent',1); V('deckiso',0); }},
     {t:'5 — İnert gaz fanını çalıştır', d:'Fan No.1 devreye alınır. Gaz ayar valfi kısmen açılır.', cam:'fan1', manual:true,
@@ -3932,7 +3995,7 @@ const COURSE = [
      act:()=>{ baseState(); SIM.tanks.forEach(t=>{t.o2=20.9;t.hc=0;t.level=0;}); }},
     {t:'Sistemi devreye al', d:'Yıkayıcı, fanlar ve besleme hattı devrede. Gaz kalitesi doğrulandı.', cam:'fan1', dur:5,
      act:()=>{ SIM.eq.scrubPump=true; SIM.eq.sealPump=true; SIM.eq.fan1=true; SIM.eq.fan2=true;
-               V('uptake',1); V('reg',0.9); V('nonret',1); V('deckiso',1); V('mast',1); SIM.steamDump=0.95; }},
+               V('uptake',1); V('reg',0.9); V('nonret',1); V('deckiso',1); V('mast',1); SIM.steamDump=0.95; online(); }},
     {t:'YÖNTEM A — Seyreltme (Dilution)', d:'Gaz tankın ÜSTÜNDEN yüksek hızla verilir, tank atmosferi ile karışır. Basit ama gaz tüketimi yüksektir: tank hacminin 3-5 katı gaz gerekir.', cam:'tank1',
      act:()=>{ SIM.tanks.forEach(t=>{t.mode='dilution';t.o2=20.9;t.inj=0;}); Vt('all',0); Vt('1P',1); SIM.op='inert'; },
      until:s=>s.active().o2<8, dur:70},
@@ -4051,7 +4114,7 @@ const COURSE = [
       ]}, cam:'main'},
     {t:'Topping-up', d:'Tesis devreye alındı, kalite doğrulandı, güverte izolasyonu açıldı. Otomatik basınç kontrolü 900 mmWG hedefinde; gündüz ısınmasıyla 1400 e ulaşmayacak marj bırakılıyor.', cam:'fan1', manual:true,
      act:()=>{ SIM.eq.scrubPump=true; SIM.eq.sealPump=true; V('uptake',1); SIM.steamDump=0.9; SIM.eq.fan1=true;
-               V('reg',0.6); V('nonret',1); V('deckiso',1); SIM.regAuto=true; SIM.regCmd=0.6; SIM.pressSP=900; SIM.op='top'; }},
+               V('reg',0.6); V('nonret',1); V('deckiso',1); SIM.regAuto=true; SIM.regCmd=0.6; SIM.pressSP=900; SIM.op='top'; online(); }},
     {t:'Hedef basınç', d:'Basınç 700 mmWG üstüne çıkıyor. 6P için ayrı işlem: valfi kısa süre açılır, ana hatla dengelenir ve tekrar kapatılır.', cam:'main',
      until:s=>s.press>700, dur:45},
     {t:'Kapatma', d:'Güverte izolasyonu kapatıldı, fan durduruldu, 6P dengelendi. Sabah ısınmasında basınç P/V ayarının altında kalacak. Seferde basınç her vardiyada kaydedilir.', cam:'deckiso', dur:12,
@@ -4098,7 +4161,7 @@ const COURSE = [
     {t:'IGS ile süpürmeye başla', d:'İnert gaz tanka verilir; hidrokarbon buharı mast riserdan dışarı itilir. O₂ düşük kalır, HC azalır.', cam:'fan1', manual:true,
      act:()=>{ SIM.eq.scrubPump=true; SIM.eq.fan1=true; SIM.eq.fan2=true; SIM.steamDump=0.95;
                V('uptake',1); V('reg',0.9); V('nonret',1); V('deckiso',1); V('mast',1);
-               Vt('all',0); Vt('1P',1); SIM.op='purge'; }},
+               Vt('all',0); Vt('1P',1); SIM.op='purge'; online(); }},
     {t:'Süpürme sürüyor', d:'Trend grafiğinde HC eğrisinin düştüğünü izleyin. Hedef: HC < %2 hac. (yaklaşık %20 LEL nin çok altı).', cam:'mast',
      until:s=>s.active().hc<SET.hcPurge, dur:70},
     {t:'Süpürme tamamlandı', d:'HC < %2. Tank artık emniyetle gazdan arındırılabilir; seyrelme yolu yanıcı bölgenin dışından geçecektir.', cam:'tank1', dur:10,
@@ -4396,8 +4459,8 @@ const COURSE = [
   {id:'l27', t:'Zincir: pompa → buhar → kazan → IG kalitesi', kind:'sim', scene:'schem', cam:'steam',
    hud:{i:'🔗',t:'Sistem Bağlantısı',x:'Kargo pompalarının buhar talebi kazan yükünü, kazan yükü de baca gazı O₂ değerini belirler.'},
    steps:[
-    {t:'Başlangıç: pompalar duruyor', d:'Sistem devrede ama kargo pompaları çalışmıyor. Buhar talebi yalnızca gemi ihtiyacı kadar — kazan yükü düşük.', cam:'boiler', dur:8,
-     act:()=>{ rig({dump:0,pumps:0,tanks:'cargo',mast:1,press:200,
+    {t:'Başlangıç: pompalar duruyor', d:'Sistem devrede ama kargo pompaları çalışmıyor. Buhar talebi yalnızca gemi ihtiyacı ve biraz buhar dump kadar — kazan yükü düşük.', cam:'boiler', dur:8,
+     act:()=>{ rig({dump:0.2,pumps:0,tanks:'cargo',mast:1,press:200,
                     tankState:{o2:6,hc:2,level:0.85,mode:'dilution'}}); SIM.op='inert'; }},
     {t:'Düşük kazan yükü = yüksek O₂', d:'Kazan az yükte çalışırken yanma için fazla hava verilir. Baca gazındaki O₂ yükselir ve besleme gazı kalitesi bozulur. Analizörü izleyin.', cam:'o2',
      until:s=>s.o2Sup>SET.o2Deliver, dur:20},
@@ -4617,7 +4680,7 @@ const COURSE = [
    hud:{i:'📉',t:'Analizör Arızası',x:'Sabit analizör %1,2 gösteriyor ama portatif cihaz tanklarda %9 ölçüyor.'},
    steps:[
     {t:'Durum', d:'Sabit analizör sürekli %1,2 gösteriyor — şüpheli derecede sabit ve düşük. Güverte devriyesi portatif cihazla tankta %9 O₂ ölçtü.', cam:'o2', dur:11,
-     act:()=>{ rig({dump:0.3,tanks:'cargo',mast:1,press:300,
+     act:()=>{ rig({dump:0.3,tanks:'all',mast:1,press:300,
                     tankState:{o2:9.2,hc:3,level:0.05,mode:'dilution'}});
                SIM.faults.o2Sensor=true; SIM.op='inert';
                SIM.event('ALARM','Portatif ölçüm ile sabit analizör uyuşmuyor','w'); }},
@@ -4643,7 +4706,7 @@ const COURSE = [
        {t:'Tank valflerini kapat ve beklemeye devam et', ok:false,
         fb:'Eksik. Doğru ama yetersiz — kök neden giderilmelidir.'}
       ]}, cam:'o2'},
-    {t:'Müdahale', d:'Beslemedurduruldu, analizör kalibre edildi ve numune hattı temizlendi. Gerçek O₂ değeri ortaya çıktı.', cam:'o2', manual:true,
+    {t:'Müdahale', d:'Besleme durduruldu, analizör kalibre edildi ve numune hattı temizlendi. Gerçek O₂ değeri ortaya çıktı.', cam:'o2', manual:true,
      act:()=>{ SIM.faults.o2Sensor=false; V('deckiso',0); V('vent',1); SIM.steamDump=0.95;
                SIM.event('MÜDAHALE','Analizör kalibre edildi — gerçek O₂ değeri okunuyor','i'); }},
     {t:'Gerçek durum görünür oldu', d:'Kazan yükü düşük olduğu için gaz gerçekten kötüymüş. Buhar dump ile kalite düzeltiliyor.', cam:'boiler',
@@ -4766,7 +4829,7 @@ const COURSE = [
      until:s=>s.active().o2>18, dur:55},
     {t:'6 · Yeniden inertleme', d:'Bakım bitti. Yükleme öncesi tank yeniden inertlenmeli: O₂ < %8.', cam:'tank1', manual:true,
      act:()=>{ SIM.fanAir=false; V('uptake',1); SIM.steamDump=0.95; SIM.op='inert';
-               SIM.tanks.forEach(t=>{t.inj=0;t.mode='dilution';}); }},
+               SIM.tanks.forEach(t=>{t.inj=0;t.mode='dilution';}); online(); }},
     {t:'İnertleme', d:'O₂ düşüyor. Diğer tanklar zaten inert; sadece açılan tank işleme alınıyor.', cam:'tank1',
      until:s=>s.active().o2<SET.o2TankMax, dur:55},
     {t:'7 · Yükleme', d:'Tüm tanklar inert. Mast riser açık, kıyıdan yükleme başlıyor.', cam:'manifold', manual:true,
@@ -5164,6 +5227,20 @@ function Vs(lbl,v){ const st=STATIONS.filter(x=>x.lbl===lbl)[0]; if(!st)return;
   [st.p,st.s].forEach(i=>{ const k='tk'+(i+1); if(VALVES[k]) VALVES[k].tgt=clamp(v,0,1); }); }
 
 /** Senaryo kurulumu — tesisi tek çağrıda istenen duruma getirir */
+/** Tesis zaten devrede: valfler hedefinde, kazan yükünde, analizör gaza oturmuş.
+    Bu olmadan yavaş valf animasyonu fanları havayla başlatır ve O2 kesmesi hemen çalışır. */
+function online(){
+  for(const k in VALVES){ const v=VALVES[k]; v.open=v.tgt; v.spin=v.open*6.5;
+    if(k in SIM.eq) SIM.eq[k]=v.open;
+    if(v.tank!==undefined && SIM.tanks[v.tank]) SIM.tanks[v.tank].valve=v.open; }
+  const ps=SIM.pumps.reduce((a,p)=>a+(p.run?0.27*p.speed:0),0);
+  SIM.boiler=clamp(0.12+ps+Math.min(SIM.steamDump*0.8,Math.max(0,0.88-ps)),0,1);
+  if(SIM.eq.scrubPump) SIM.eq.scrubW=100;
+  if((SIM.eq.fan1||SIM.eq.fan2)&&SIM.eq.uptake>0.5&&!SIM.fanAir){
+    SIM.o2Raw=SIM.flueO2(); SIM.o2Gas=SIM.o2Sup=SIM.o2Raw+0.25; SIM.igTemp=SIM.seaTemp+4;
+  }
+}
+
 function rig(o){
   o=o||{};
   baseState();
@@ -5174,7 +5251,6 @@ function rig(o){
   // buhar dump: pompa talebi hesaba katılarak kazan yükü ~%90 olacak şekilde
   const ps=(o.pumps||0)*0.27*(o.pumpSpeed===undefined?0.85:o.pumpSpeed);
   SIM.steamDump = (o.dump===undefined? clamp((0.90-0.12-ps)/0.80,0,1) : o.dump);
-  SIM.boiler    = clamp(0.12+ps+Math.min(SIM.steamDump*0.8,Math.max(0,1-0.12-ps)),0,1);
   V('uptake', o.uptake===undefined?1:o.uptake);
   if(o.reg!==undefined){ V('reg',o.reg); SIM.regAuto=false; }
   else { SIM.regAuto=(o.regAuto!==false); SIM.regCmd=0.6; SIM.pressSP=(o.pressSP===undefined?700:o.pressSP);
@@ -5190,10 +5266,7 @@ function rig(o){
   if(o.press!==undefined) SIM.press=o.press;
   if(o.op) SIM.op=o.op;
   if(o.loadRate!==undefined) SIM.loadRate=o.loadRate;
-  // valfleri anında hedef konuma getir (senaryo başlangıç durumu)
-  for(const k in VALVES){ const v=VALVES[k]; v.open=v.tgt; v.spin=v.open*6.5;
-    if(k in SIM.eq) SIM.eq[k]=v.open;
-    if(v.tank!==undefined && SIM.tanks[v.tank]) SIM.tanks[v.tank].valve=v.open; }
+  online();
   SIM.tanks.forEach(t=>{ t.press=SIM.press; t.conn=t.valve>0.05; });
   syncFlows();
 }
@@ -5243,6 +5316,7 @@ function refreshLessonMarks(){
    ------------------------------------------------------------------------- */
 function curLesson(){ return (UIST.mod!=null)?COURSE[UIST.mod].lessons[UIST.les]:null; }
 function loadLesson(mi,li){
+  drawer(null);
   UIST.mod=mi; UIST.les=li; UIST.step=-1; UIST.stepT=0; UIST.playing=false; UIST.answered=null;
   STORE.put('last',{m:mi,l:li});
   const L=COURSE[mi].lessons[li];
@@ -6009,8 +6083,11 @@ $('btnFlam').onclick=openFlam;
 $('btnRef').onclick=()=>openModal('Hızlı Referans Kartı',REFCARD,null);
 $('btnQuiz').onclick=()=>{ UIST.quizDone=false; openQuiz(); };
 $('btnHelp').onclick=()=>openModal('Yardım ve Kullanım',HELPDOC,null);
-$('mobL').onclick=()=>$('left').classList.toggle('mshow');
-$('mobR').onclick=()=>$('right').classList.toggle('mshow');
+/* Küçük ekranda yan paneller: aynı anda tek panel; sahneye dokununca ya da ders seçince kapanır */
+function drawer(id){ ['left','right'].forEach(d=>$(d).classList.toggle('mshow',d===id&&!$(d).classList.contains('mshow'))); }
+$('mobL').onclick=()=>drawer('left');
+$('mobR').onclick=()=>drawer('right');
+$('center').addEventListener('pointerdown',()=>drawer(null));
 CV.addEventListener('click',e=>{
   const r=CV.getBoundingClientRect();
   const n=pickAt(e.clientX-r.left,e.clientY-r.top,r.width,r.height);
@@ -6036,7 +6113,7 @@ window.addEventListener('keydown',e=>{
   else if(k===' '){ e.preventDefault(); $('pPlay').click(); }
   else if(k==='arrowright')$('pNext').click();
   else if(k==='arrowleft')$('pPrev').click();
-  else if(k==='escape')closeModal();
+  else if(k==='escape'){ closeModal(); drawer(null); }
 });
 
 const HELPDOC=`

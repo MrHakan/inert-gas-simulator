@@ -513,6 +513,46 @@ button{font-family:inherit;color:inherit}
   #mobBtns{display:flex}
   #legend{display:none}
 }
+
+/* ============================================================
+   PHONE AND TABLET
+   ============================================================ */
+/* The top bar needed 1213 px, so phones widened the page to that and showed only its dark corner */
+@media (max-width:1320px){.tbtn .hl{display:none}}
+@media (max-width:980px){
+  #app{height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #topbar{gap:6px;padding:6px 8px;min-width:0;min-height:52px}
+  #topbar .sep,.brand small{display:none}
+  #modeChip{min-width:0;flex:0 1 auto}
+  #modeTxt{overflow:hidden;text-overflow:ellipsis}
+  .tbtn{min-width:40px;min-height:40px;justify-content:center}
+  #main{grid-template-columns:minmax(0,1fr)}
+  #left.mshow,#right.mshow{width:min(340px,88vw)}
+  .doc table{display:block;overflow-x:auto}
+}
+@media (max-width:640px){
+  #topbar{flex-wrap:wrap}
+  .brand>div:last-child{display:none}
+  #modeChip{flex:1}
+  #topbar>.spacer{flex:0 0 100%;height:0}
+  #topbar>.tbtn{flex:1}
+  #hud{right:60px;max-width:none}
+  .hud-card p{max-height:24vh;overflow-y:auto}
+  #playbar{height:auto;flex-wrap:wrap;gap:8px 6px;padding:9px 12px}
+  #progWrap{order:-1;flex:1 0 100%}
+  #playbar .spd{margin-left:auto}
+  .spd button{min-height:32px;padding:3px 6px}
+  .pbtn,.pbtn.primary{width:42px;height:40px}
+  .vbtn{width:42px;height:38px}
+  #camstrip{bottom:104px;max-width:calc(100% - 24px)}
+  .cbtn{min-height:34px}
+  .cbtn2{padding:7px 9px;flex:1 1 auto;min-width:min-content;white-space:nowrap}
+  #modal{padding:8px}
+  .mbox{max-height:calc(100dvh - 16px);border-radius:12px}
+  .mhead,.mbody,.mfoot{padding:12px 14px}
+  .mfoot{flex-wrap:wrap}
+  .mhead .x{min-width:40px;min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -539,8 +579,8 @@ button{font-family:inherit;color:inherit}
     <div class="sep"></div>
     <div id="modeChip"><span class="dot"></span><span id="modeTxt">SYSTEM READY</span></div>
     <div id="mobBtns">
-      <button class="tbtn" id="mobL">☰</button>
-      <button class="tbtn" id="mobR">⚙</button>
+      <button class="tbtn" id="mobL" title="Lessons" aria-label="Lessons">☰</button>
+      <button class="tbtn" id="mobR" title="Instruments and controls" aria-label="Instruments and controls">⚙</button>
     </div>
     <div class="spacer"></div>
     <button class="tbtn" id="btnFlam" title="Flammability diagram">🔥 <span class="hl">Flammability Diagram</span></button>
@@ -2578,6 +2618,7 @@ const SET = {                       // plant setpoints / safety values (from the
   pumpCap     : 3500,               // capacity per cargo pump (m³/h)
   stripCap    : 260,                // stripping pump (m³/h)
   igMargin    : 1.25,               // minimum IG flow / cargo flow ratio (SOLAS 125%)
+  o2TripDly   : 30,                 // O2 HIGH/HIGH must last this long before the deck valve closes (s)
   copTripDly  : 120,                // cargo oil pump trip delay at LOW LOW deck pressure (s)
   scrubWater  : 210,                // scrubber cooling water (m³/h) at 0.12 MPa
   tankVol     : 15000               // tank volume (m³)
@@ -2600,7 +2641,7 @@ const SIM = {
     fan1:false, fan2:false, scrubPump:false, sealPump:false,
     scrubW:0, sealW:100, pvbW:85, power:true, analyser:true
   },
-  o2Raw:20.9, o2Sup:20.9, igTemp:28, press:0, flow:0,
+  o2Raw:20.9, o2Gas:20.9, o2Sup:20.9, igTemp:28, press:0, flow:0,
   pumps:[], strip:{run:false,cap:260},
   steamDump:0, steamP:1, steamDemand:0.12, cargoQ:0, loadRate:12500, shoreConn:false,
   regAuto:false, regCmd:0.6, pressSP:700,   // main control valve automatic pressure control
@@ -2612,7 +2653,7 @@ const SIM = {
       id:k+1, name:d.n, slop:!!d.slop, o2:20.9, hc:0, level:0, press:0, valve:0,
       vol:d.v, inj:0, mode:'dilution', washed:false
     }));
-    this.t=0; this.press=0; this.o2Sup=20.9; this.o2Raw=20.9; this.igTemp=this.ambient;
+    this.t=0; this.press=0; this.o2Sup=20.9; this.o2Gas=20.9; this.o2HiT=0; this.o2Raw=20.9; this.igTemp=this.ambient;
     this.flow=0; this.trip=null; this.hist=[]; this.log=[]; this.alarms={}; this.lowlowT=0;
     this.fanAir=false; this.boiler=0.20; this.airIn=0; this.airEvent=false;
     this.pumps=[1,2,3].map(k=>({id:k,name:'CP-'+k,run:false,speed:0,cap:SET.pumpCap,rpm:0,trip:null}));
@@ -2626,14 +2667,29 @@ const SIM = {
   },
 
   /* -------------------------------------------------------------------- */
+  /* Short sub-steps: a slow device or 4x speed must give the same plant behaviour as a fast one */
   step(dt){
+    const n=Math.max(1,Math.ceil(dt/4));
+    for(let k=0;k<n;k++) this.advance(dt/n);
+  },
+
+  /** O2 in the flue gas: a low boiler load means excess air, so high O2 */
+  flueO2(){
+    let o2=1.8 + 9.5*Math.pow(1-clamp(this.boiler,0,1),1.55);
+    if(this.faults.boilerLow) o2=Math.max(o2,9.6);
+    if(this.faults.combustion) o2+=3.4;
+    return o2;
+  },
+
+  advance(dt){
     const e=this.eq;
     this.t+=dt;
 
     /* --- 1. Scrubber and water seal water circuits --- */
     const scrubTgt = e.scrubPump ? (this.faults.scrubWater?18:100) : 0;
     e.scrubW += clamp(scrubTgt-e.scrubW, -dt*22, dt*22);
-    const sealTgt = this.faults.sealWater ? 22 : (e.sealPump?100:(e.sealW>0?e.sealW-dt*1.2:0));
+    const sealTgt = this.faults.sealWater ? 22 : (e.sealPump?100:Math.max(0,e.sealW-dt*(this.flow>100?0.004:0.0005)));
+    // Without supply the seal keeps its water: gas flow carries it over slowly, a stopped plant hardly loses any.
     e.sealW += clamp(sealTgt-e.sealW, -dt*9, dt*9);
     e.sealW = clamp(e.sealW,0,100);
 
@@ -2664,11 +2720,7 @@ const SIM = {
 
     /* --- 2. Flue gas composition (depends on boiler load) --- */
     // Low boiler load = excess air = high O2. High load = low O2.
-    const load=clamp(this.boiler,0,1);
-    let o2raw = 1.8 + 9.5*Math.pow(1-load,1.55);
-    if(this.faults.boilerLow) o2raw = Math.max(o2raw, 9.6);
-    if(this.faults.combustion) o2raw += 3.4;
-    this.o2Raw = e.uptake>0.05 ? o2raw : 20.9;
+    this.o2Raw = e.uptake>0.05 ? this.flueO2() : 20.9;
 
     /* --- 2b. Automatic pressure control of the gas regulating valve --- */
     if(this.regAuto && !this.trip){
@@ -2702,31 +2754,33 @@ const SIM = {
     }
     this.igTemp += clamp(tTgt-this.igTemp, -dt*9, dt*9);
 
-    /* --- 5. Supply O2 (analyser reading) --- */
+    /* --- 5. Supply O2: the gas itself (o2Gas) and what the analyser shows (o2Sup) --- */
     let o2s;
     if(this.fanAir) o2s=20.9;
-    else if(!fanOK) o2s=lerp(this.o2Sup,20.9,clamp(dt*0.02,0,1));  // no flow: the sample line fills with air
+    else if(!fanOK) o2s=lerp(this.o2Gas,20.9,clamp(dt*0.02,0,1));  // no flow: the sample line fills with air
     else o2s = this.o2Raw + 0.25;          // allowance for slight air leakage in the scrubber
-    if(this.faults.o2Sensor) o2s=1.2;      // faulty analyser: unrealistically low reading
+    this.o2Gas += clamp(o2s-this.o2Gas, -dt*2.2, dt*2.2);
+    if(this.faults.o2Sensor) o2s=1.2;      // faulty analyser: unrealistically low reading, the gas stays as bad as it is
     this.o2Sup += clamp(o2s-this.o2Sup, -dt*2.2, dt*2.2);
 
     /* --- 6. Deck line pressure balance (ideal gas, based on connected volume) --- */
     const P_ATM=10330;                                   // 1 atm ≈ 10330 mmWG
     // Input: flow through the blowers (if water seal + non-return + deck isolating valve are open)
     const toDeck = fanOK && e.deckiso>0.05 && e.nonret>0.05 && e.sealW>SET.sealLo*0.5
-                 ? this.flow*clamp(e.deckiso,0,1) : 0;
+                 ? this.flow*clamp(e.deckiso,0,1)*(1-clamp(e.vent,0,1)) : 0;   // an open vent valve sends the gas to atmosphere
     // Connected gas volume exposed to pressure: deck main + the gas spaces of the open tanks
     let vConn=60, vAll=60, toTanks=0;
     this.tanks.forEach(t=>{ const v=t.vol*(1-t.level); vAll+=v;
                             if(t.valve>0.05){ toTanks++; vConn+=v; } });
     // Outputs (m³/h) — leakage is always outward and stops at zero pressure
     const leak = Math.max(this.press,0)*0.012 + (this.press>5? vConn*0.0004 : 0);
-    let out = leak, airIn=0;
+    let out = leak, airIn=0, gP=0.012;      // gP: m³/h / mmWG
     // Mast riser: BIDIRECTIONAL. Gas leaves at positive pressure, AIR enters at negative pressure.
     if(e.mast>0.05){
       const kM=(26000*clamp(e.mast,0,1))/700;        // m³/h per mmWG (vent capacity)
       const qM=kM*this.press;
       if(qM>0) out+=qM; else airIn+=-qM;
+      gP+=kM;
     }
     if(this.press>SET.pvOpen)  out += (this.press-SET.pvOpen)*18;    // tank P/V valves lift
     if(this.press>SET.pvbOpen) out += (this.press-SET.pvbOpen)*90;   // P/V breaker comes into action
@@ -2736,17 +2790,20 @@ const SIM = {
     // Cargo movements
     const draw = (this.op==='discharge')? this.cargoQ  : 0;  // pumps draw out → the gas volume grows
     const push = (this.op==='load')?      this.loadRate : 0;  // comes from shore → the gas volume shrinks
+    if(this.press>SET.pvOpen||this.press<SET.pvVac)   gP+=18;
+    if(this.press>SET.pvbOpen||this.press<SET.pvbVac) gP+=90;
     const netQ = toDeck + push + airIn - out - draw;     // m³/h
     // Effective volume under pressure: the open line while supplying, the tank system when all is shut
     const vEff = (toTanks>0 || toDeck>0) ? vConn : vAll;
     let dP = P_ATM*(netQ*(dt/3600))/Math.max(vEff,25);
+    dP /= 1+P_ATM*gP*(dt/3600)/Math.max(vEff,25);   // implicit step: a small volume with an open vent settles instead of oscillating
     dP = clamp(dP,-600,600);            // prevents oscillation at large time steps
     this.press += dP;
     this.press = clamp(this.press,-900,2600);
     this.airIn = airIn;
 
     /* --- 7. Tank atmospheres --- */
-    const gasIn = this.fanAir?20.9:this.o2Sup;
+    const gasIn = this.fanAir?20.9:this.o2Gas;
     const nDrain = this.tanks.filter(t=>t.valve>0.05&&t.level>0.002).length;
     this.tanks.forEach(t=>{
       const vg = t.vol*(1-t.level);                       // gas volume
@@ -2757,7 +2814,7 @@ const SIM = {
         this.airEvent=true;
       }
       if(t.valve>0.05 && toDeck>0 && this.press>-50){
-        const share = this.flow*clamp(t.valve,0,1)/Math.max(toTanks,1);
+        const share = toDeck*clamp(t.valve,0,1)/Math.max(toTanks,1);
         const dV = share*(dt/3600);                       // m³ admitted in this step
         t.inj += dV;
         const x = dV/Math.max(vg,1);
@@ -2803,7 +2860,8 @@ const SIM = {
        pumps after a 2-minute delay, so a short dip does not stop the discharge. */
     if(this.press<SET.pressLoTrip && this.pumps.some(p=>p.run)) this.lowlowT+=dt;
     else this.lowlowT=0;
-    if(this.lowlowT>SET.copTripDly){
+    // no trip without electric power (blackout) or with the trip bypassed (SCN-3)
+    if(this.lowlowT>SET.copTripDly&&e.power&&!this.faults.copBypass){
       this.lowlowT=0;
       this.pumps.forEach(pp=>{ if(pp.run){ pp.trip='Deck main pressure LOW LOW'; pp.run=false; pp.speed=0; } });
       this.event('TRIP','DECK MAIN PRESSURE LOW LOW (<'+SET.pressLoTrip+' mmWG) — cargo oil pumps tripped after 2 min','t');
@@ -2843,9 +2901,11 @@ const SIM = {
     if(fanOn&&!this.fanAir&&this.o2Sup>SET.o2Deliver+0.05)
       A.o2sup={l:this.o2Sup>SET.o2AlarmHi?'a':'w',
         m:'IG oxygen content HIGH — '+this.o2Sup.toFixed(1)+'% (alarm limit '+SET.o2Deliver+'%)'};
-    if(fanOn&&!this.fanAir&&this.o2Sup>SET.o2AlarmHi){
+    // The analyser needs a moment to follow the gas after a start, so the cut-off acts on a lasting reading
+    this.o2HiT = (fanOn&&!this.fanAir&&this.o2Sup>SET.o2AlarmHi) ? (this.o2HiT||0)+dt : 0;
+    if(this.o2HiT>SET.o2TripDly){
       A.o2trip={l:'a',m:'IG oxygen content HIGH/HIGH (>8%) — gas supply to deck automatically shut off'};
-      if(e.deckiso>0){ this.vset('deckiso',0); this.event('TRIP','O₂ HIGH/HIGH (>8%) — deck isolating valve closed automatically','t'); }
+      if(VALVES.deckiso.tgt>0){ this.vset('deckiso',0); this.event('TRIP','O₂ HIGH/HIGH (>8%) — deck isolating valve closed automatically','t'); }
     }
     if(this.op!=='gasfree'&&this.op!=='idle'){
       const bad=this.tanks.filter(t=>t.o2>SET.o2TankMax&&t.inj>200);
@@ -2900,7 +2960,7 @@ const SIM = {
     let trip=null;
     if(fanOn&&!this.fanAir&&e.scrubW<SET.scrubLo*0.62) trip='Loss of scrubber cooling water';
     else if(fanOn&&this.igTemp>SET.tempHi+12) trip='Excessive IG temperature';
-    else if(e.sealW<SET.sealLo*0.55) trip='Loss of deck water seal level';
+    else if(fanOn&&e.sealW<SET.sealLo*0.55) trip='Loss of deck water seal level';
     else if(this.faults.ctrlAir&&fanOn) trip='Control air pressure low';
     if(trip&&!this.trip){
       this.trip=trip; this.tripT=this.t;
@@ -3313,8 +3373,8 @@ const COURSE = [
      act:()=>{ SIM.eq.scrubPump=true; SIM.op='startup'; }},
     {t:'2 — Open the water seal supply', d:'Wait until the water seal level is back to normal. Watch the level alarm clear.', cam:'seal', manual:true,
      act:()=>{ SIM.eq.sealPump=true; }},
-    {t:'3 — Open the flue gas isolating valve', d:'Gas starts to be taken from the boiler uptake. The line heats up.', cam:'uptake', manual:true,
-     act:()=>{ V('uptake',1); }},
+    {t:'3 — Open the flue gas isolating valve', d:'Gas starts to be taken from the boiler uptake. The line heats up. The steam dump keeps the boiler under load, so the flue gas O₂ stays low.', cam:'uptake', manual:true,
+     act:()=>{ V('uptake',1); SIM.steamDump=0.9; }},
     {t:'4 — Open the atmospheric vent valve', d:'The gas is directed to atmosphere, not to deck. It stays that way until the quality is verified.', cam:'reg', manual:true,
      act:()=>{ V('vent',1); V('deckiso',0); }},
     {t:'5 — Start the inert gas blower', d:'Blower No.1 is put in service. The gas regulating valve is partly opened.', cam:'fan1', manual:true,
@@ -3377,7 +3437,7 @@ const COURSE = [
      act:()=>{ baseState(); SIM.tanks.forEach(t=>{t.o2=20.9;t.hc=0;t.level=0;}); }},
     {t:'Put the system in service', d:'Scrubber, blowers and supply line in service. The gas quality is verified.', cam:'fan1', dur:5,
      act:()=>{ SIM.eq.scrubPump=true; SIM.eq.sealPump=true; SIM.eq.fan1=true; SIM.eq.fan2=true;
-               V('uptake',1); V('reg',0.9); V('nonret',1); V('deckiso',1); V('mast',1); SIM.steamDump=0.95; }},
+               V('uptake',1); V('reg',0.9); V('nonret',1); V('deckiso',1); V('mast',1); SIM.steamDump=0.95; online(); }},
     {t:'METHOD A — Dilution', d:'The gas is admitted at the TOP of the tank at high velocity and mixes with the tank atmosphere. Simple, but the gas consumption is high: 3-5 tank volumes are needed.', cam:'tank1',
      act:()=>{ SIM.tanks.forEach(t=>{t.mode='dilution';t.o2=20.9;t.inj=0;}); Vt('all',0); Vt('1P',1); SIM.op='inert'; },
      until:s=>s.active().o2<8, dur:70},
@@ -3499,7 +3559,7 @@ const COURSE = [
     {t:'Start purging with the IGS', d:'Inert gas is delivered to the tank; the hydrocarbon vapour is pushed out through the mast riser. The O₂ stays low while the HC falls.', cam:'fan1', manual:true,
      act:()=>{ SIM.eq.scrubPump=true; SIM.eq.fan1=true; SIM.eq.fan2=true; SIM.steamDump=0.95;
                V('uptake',1); V('reg',0.9); V('nonret',1); V('deckiso',1); V('mast',1);
-               Vt('all',0); Vt('1P',1); SIM.op='purge'; }},
+               Vt('all',0); Vt('1P',1); SIM.op='purge'; online(); }},
     {t:'Purging in progress', d:'Watch the HC curve fall on the trend graph. Target: HC < 2% vol. (well below about 20% LEL).', cam:'mast',
      until:s=>s.active().hc<SET.hcPurge, dur:70},
     {t:'Purging completed', d:'HC < 2%. The tank can now be gas freed safely; the dilution path will stay outside the flammable zone.', cam:'tank1', dur:10,
@@ -3790,8 +3850,8 @@ const COURSE = [
   {id:'l27', t:'The chain: pump → steam → boiler → IG quality', kind:'sim', scene:'schem', cam:'steam',
    hud:{i:'🔗',t:'System Coupling',x:'The steam demand of the cargo pumps sets the boiler load, and the boiler load sets the flue gas O₂.'},
    steps:[
-    {t:'Start: the pumps are stopped', d:'The system is in service but the cargo pumps are not running. The steam demand is only the ship service load — the boiler load is low.', cam:'boiler', dur:8,
-     act:()=>{ rig({dump:0,pumps:0,tanks:'cargo',mast:1,press:200,
+    {t:'Start: the pumps are stopped', d:'The system is in service but the cargo pumps are not running. The steam demand is only the ship service load and a little steam dump — the boiler load is low.', cam:'boiler', dur:8,
+     act:()=>{ rig({dump:0.2,pumps:0,tanks:'cargo',mast:1,press:200,
                     tankState:{o2:6,hc:2,level:0.85,mode:'dilution'}}); SIM.op='inert'; }},
     {t:'Low boiler load = high O₂', d:'At low load the boiler is supplied with excess air for combustion. The O₂ in the flue gas rises and the quality of the supply gas deteriorates. Watch the analyser.', cam:'o2',
      until:s=>s.o2Sup>SET.o2Deliver, dur:20},
@@ -3938,8 +3998,9 @@ const COURSE = [
     {t:'Situation', d:'Three pumps are at full rate (~10,500 m³/h) while the main control valve is throttled and only one blower is in service (~7,200 m³/h). The cargo flow exceeds the gas flow.', cam:'pumps', dur:9,
      act:()=>{ rig({dump:0.9,fans:1,reg:0.45,tanks:'cargo',mast:0,press:350,pumps:3,pumpSpeed:1.0,
                     tankState:{o2:4,hc:6,level:0.8,mode:'dilution'}}); SIM.op='discharge';
+               SIM.faults.copBypass=true;
                SIM.event('ALARM','Cargo flow exceeding IG flow','w'); }},
-    {t:'The pressure is falling', d:'On the right-hand panel, Cargo Flow > Gas Flow. The deck pressure is dropping towards the LOW alarm at 200 mmWG.', cam:'main',
+    {t:'The pressure is falling', d:'On the right-hand panel, Cargo Flow > Gas Flow. The deck pressure is dropping towards the LOW alarm at 200 mmWG. Someone has bypassed the LOW LOW trip of the cargo pumps, so nothing will stop them.', cam:'main',
      until:s=>s.press<SET.pressLo, dur:22, warn:true},
     {t:'Vacuum and air ingress', d:'The pressure has gone negative. The tank P/V valves have opened on the vacuum side and AIR is entering the tanks. Watch the tank O₂ values.', cam:'tanks',
      until:s=>s.press<SET.pvVac, dur:25, warn:true},
@@ -4006,7 +4067,7 @@ const COURSE = [
    hud:{i:'📉',t:'Analyser Failure',x:'The fixed analyser reads 1.2% while the portable instrument measures 9% in the tanks.'},
    steps:[
     {t:'Situation', d:'The fixed analyser reads a constant 1.2% — suspiciously steady and low. The deck watch measured 9% O₂ in a tank with a portable instrument.', cam:'o2', dur:11,
-     act:()=>{ rig({dump:0.3,tanks:'cargo',mast:1,press:300,
+     act:()=>{ rig({dump:0.3,tanks:'all',mast:1,press:300,
                     tankState:{o2:9.2,hc:3,level:0.05,mode:'dilution'}});
                SIM.faults.o2Sensor=true; SIM.op='inert';
                SIM.event('ALARM','Portable measurement does not agree with the fixed analyser','w'); }},
@@ -4155,7 +4216,7 @@ const COURSE = [
      until:s=>s.active().o2>18, dur:55},
     {t:'6 · Re-inerting', d:'The maintenance is finished. Before loading, the tank must be inerted again: O₂ < 8%.', cam:'tank1', manual:true,
      act:()=>{ SIM.fanAir=false; V('uptake',1); SIM.steamDump=0.95; SIM.op='inert';
-               SIM.tanks.forEach(t=>{t.inj=0;t.mode='dilution';}); }},
+               SIM.tanks.forEach(t=>{t.inj=0;t.mode='dilution';}); online(); }},
     {t:'Inerting', d:'The O₂ is falling. The other tanks are already inert; only the tank that was opened is being handled.', cam:'tank1',
      until:s=>s.active().o2<SET.o2TankMax, dur:55},
     {t:'7 · Loading', d:'All tanks are inert. The mast riser is open and loading from shore begins.', cam:'manifold', manual:true,
@@ -4495,6 +4556,20 @@ function Vs(lbl,v){ const st=STATIONS.filter(x=>x.lbl===lbl)[0]; if(!st)return;
   [st.p,st.s].forEach(i=>{ const k='tk'+(i+1); if(VALVES[k]) VALVES[k].tgt=clamp(v,0,1); }); }
 
 /** Scenario set-up — puts the plant into the wanted state in a single call */
+/** The plant is already on line: valves at their targets, boiler at its load, analyser settled on the gas.
+    Without this the slow valve animation starts the blowers on air and the O2 cut-off acts at once. */
+function online(){
+  for(const k in VALVES){ const v=VALVES[k]; v.open=v.tgt; v.spin=v.open*6.5;
+    if(k in SIM.eq) SIM.eq[k]=v.open;
+    if(v.tank!==undefined && SIM.tanks[v.tank]) SIM.tanks[v.tank].valve=v.open; }
+  const ps=SIM.pumps.reduce((a,p)=>a+(p.run?0.27*p.speed:0),0);
+  SIM.boiler=clamp(0.12+ps+Math.min(SIM.steamDump*0.8,Math.max(0,0.88-ps)),0,1);
+  if(SIM.eq.scrubPump) SIM.eq.scrubW=100;
+  if((SIM.eq.fan1||SIM.eq.fan2)&&SIM.eq.uptake>0.5&&!SIM.fanAir){
+    SIM.o2Raw=SIM.flueO2(); SIM.o2Gas=SIM.o2Sup=SIM.o2Raw+0.25; SIM.igTemp=SIM.seaTemp+4;
+  }
+}
+
 function rig(o){
   o=o||{};
   baseState();
@@ -4505,7 +4580,6 @@ function rig(o){
   // steam dump: set so that the boiler load is ~90%, allowing for the pump demand
   const ps=(o.pumps||0)*0.27*(o.pumpSpeed===undefined?0.85:o.pumpSpeed);
   SIM.steamDump = (o.dump===undefined? clamp((0.90-0.12-ps)/0.80,0,1) : o.dump);
-  SIM.boiler    = clamp(0.12+ps+Math.min(SIM.steamDump*0.8,Math.max(0,1-0.12-ps)),0,1);
   V('uptake', o.uptake===undefined?1:o.uptake);
   if(o.reg!==undefined){ V('reg',o.reg); SIM.regAuto=false; }
   else { SIM.regAuto=(o.regAuto!==false); SIM.regCmd=0.6; SIM.pressSP=(o.pressSP===undefined?700:o.pressSP);
@@ -4520,10 +4594,7 @@ function rig(o){
   if(o.press!==undefined) SIM.press=o.press;
   if(o.op) SIM.op=o.op;
   if(o.loadRate!==undefined) SIM.loadRate=o.loadRate;
-  // move the valves straight to their target position (scenario initial state)
-  for(const k in VALVES){ const v=VALVES[k]; v.open=v.tgt; v.spin=v.open*6.5;
-    if(k in SIM.eq) SIM.eq[k]=v.open;
-    if(v.tank!==undefined && SIM.tanks[v.tank]) SIM.tanks[v.tank].valve=v.open; }
+  online();
   syncFlows();
 }
 
@@ -4572,6 +4643,7 @@ function refreshLessonMarks(){
    ------------------------------------------------------------------------- */
 function curLesson(){ return (UIST.mod!=null)?COURSE[UIST.mod].lessons[UIST.les]:null; }
 function loadLesson(mi,li){
+  drawer(null);
   UIST.mod=mi; UIST.les=li; UIST.step=-1; UIST.stepT=0; UIST.playing=false; UIST.answered=null;
   const L=COURSE[mi].lessons[li];
   setScene(L.scene||'schem');
@@ -5225,8 +5297,11 @@ $('btnFlam').onclick=openFlam;
 $('btnRef').onclick=()=>openModal('Quick Reference Card',REFCARD,null);
 $('btnQuiz').onclick=()=>{ UIST.quizDone=false; openQuiz(); };
 $('btnHelp').onclick=()=>openModal('Help and Usage',HELPDOC,null);
-$('mobL').onclick=()=>$('left').classList.toggle('mshow');
-$('mobR').onclick=()=>$('right').classList.toggle('mshow');
+/* Side panels on small screens: one at a time, closed by touching the scene or picking a lesson */
+function drawer(id){ ['left','right'].forEach(d=>$(d).classList.toggle('mshow',d===id&&!$(d).classList.contains('mshow'))); }
+$('mobL').onclick=()=>drawer('left');
+$('mobR').onclick=()=>drawer('right');
+$('center').addEventListener('pointerdown',()=>drawer(null));
 CV.addEventListener('click',e=>{
   const r=CV.getBoundingClientRect();
   const n=pickAt(e.clientX-r.left,e.clientY-r.top,r.width,r.height);
@@ -5252,7 +5327,7 @@ window.addEventListener('keydown',e=>{
   else if(k===' '){ e.preventDefault(); $('pPlay').click(); }
   else if(k==='arrowright')$('pNext').click();
   else if(k==='arrowleft')$('pPrev').click();
-  else if(k==='escape')closeModal();
+  else if(k==='escape'){ closeModal(); drawer(null); }
 });
 
 const HELPDOC=`
