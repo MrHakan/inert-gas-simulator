@@ -1,163 +1,109 @@
 // Page skeleton. The splash screen is in the HTML page itself.
 import { _ } from '../i18n.js';
+import { icon } from './icons.js';
+
+/** The mark: the fire triangle with its oxygen side taken away */
+export const MARK = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4.5 26.5 16 5.5l11.5 21"/><path class="gone" d="M8 26.5h16"/></svg>';
+
+const tool = (id, ico, text, title) => `<button class="tool" id="${id}" title="${title || text}" aria-label="${text}">${icon(ico)}<span>${text}</span></button>`;
+const view = (id, ico, text, key) => `<button class="vbtn" id="${id}" title="${text} (${key})" aria-label="${text}" aria-keyshortcuts="${key}">${icon(ico)}</button>`;
+const tab = (key, ico, text) => `<button data-tab="${key}">${icon(ico)}<span>${text}</span></button>`;
 
 export function mount(){
   document.body.insertAdjacentHTML('beforeend', `
 <div id="app">
-  <!-- ============ TOP BAR ============ -->
-  <div id="topbar">
-    <div class="brand">
-      <div class="logo"></div>
-      <div>IGS SIMULATOR<small>${_('Inert Gas System · Training Module')}</small></div>
+  <header id="topbar">
+    <div class="brand">${MARK}<div>IGS Simulator<small>${_('Inert Gas System')}</small></div></div>
+    <div id="where"><span id="whereMod"></span><b id="whereLes"></b></div>
+    <div id="alarmTop" role="status"></div>
+    <button class="tool" id="btnMore" title="${_('More')}" aria-label="${_('More')}" aria-expanded="false" aria-controls="tools">${icon('more')}</button>
+    <nav id="tools" aria-label="${_('Tools')}">
+      ${tool('btnFlam', 'diagram', _('Flammability Diagram'))}
+      ${tool('btnRef', 'reference', _('Reference'), _('Quick Reference Card'))}
+      ${tool('btnQuiz', 'quiz', _('Quiz'))}
+      ${tool('btnReport', 'report', _('Report'), _('Session report / IG log book'))}
+      ${tool('btnSnd', 'sound', _('Alarm sound'))}
+      ${tool('btnHelp', 'help', _('Help'))}
+    </nav>
+  </header>
+
+  <nav id="left" aria-label="${_('Training Program')}">
+    <div class="phead"><h2 class="cap">${_('Training Program')}</h2><span id="doneCnt"></span></div>
+    <div class="meter"><i id="doneFill"></i></div>
+    <div class="scroll" id="modList"></div>
+    <div class="leftfoot"><span id="bestQuiz"></span><button class="btn small" id="btnResetProg" title="${_('Delete the saved progress, test score and session history')}">${_('Reset progress')}</button></div>
+  </nav>
+
+  <main id="center">
+    <canvas id="gl"></canvas>
+    <div id="labels"></div>
+    <div id="strip">
+      <div class="seg" id="vScene" role="group" aria-label="${_('View')}"><button data-scene="schem">${_('Plant line')}</button><button data-scene="ship">${_('Ship')}</button></div>
+      <div id="camstrip" role="group" aria-label="${_('Go to equipment')}"></div>
     </div>
-    <div class="sep"></div>
-    <div id="modeChip"><span class="dot"></span><span id="modeTxt">${_('SYSTEM READY')}</span></div>
-    <div id="mobBtns">
-      <button class="tbtn" id="mobL" title="${_('Lessons')}" aria-label="${_('Lessons')}">☰</button>
-      <button class="tbtn" id="mobR" title="${_('Instruments and controls')}" aria-label="${_('Instruments and controls')}">⚙</button>
+    <div id="viewbar" role="toolbar" aria-orientation="vertical" aria-label="${_('View options')}">
+      ${view('vLabels', 'labels', _('Labels'), 'L')}
+      ${view('vCut', 'cut', _('Cutaway view'), 'C')}
+      ${view('vFlow', 'flow', _('Gas flow'), 'F')}
+      ${view('vWire', 'wire', _('Wireframe'), 'W')}
+      ${view('vSea', 'sea', _('Sea / waves'), 'S')}
+      ${view('vReset', 'reset', _('Reset camera'), 'R')}
     </div>
-    <div class="spacer"></div>
-    <button class="tbtn" id="btnFlam" title="${_('Flammability diagram')}">🔥 <span class="hl">${_('Flammability Diagram')}</span></button>
-    <button class="tbtn" id="btnRef" title="${_('Quick reference')}">📋 <span class="hl">${_('Reference')}</span></button>
-    <button class="tbtn" id="btnQuiz" title="${_('Quiz')}">🎓 <span class="hl">${_('Quiz')}</span></button>
-    <button class="tbtn" id="btnReport" title="${_('Session report / IG log book')}">📒 <span class="hl">${_('Report')}</span></button>
-    <button class="tbtn on" id="btnSnd" title="${_('Audible alarm ON (click to turn off)')}">🔊</button>
-    <div class="sep"></div>
-    <button class="tbtn" id="btnHelp" title="${_('Help')}">?</button>
-  </div>
-  <!-- ============ MAIN BODY ============ -->
-  <div id="main">
-    <!-- ---------- LEFT: TRAINING MODULES ---------- -->
-    <div class="pane" id="left">
-      <div class="pane-h">
-        <span>${_('Training Program')}</span>
-        <span class="spacer"></span>
-        <span id="progPct" style="color:var(--cyan);font-size:10px">${_('{0}%', 0)}</span>
-      </div>
-      <div class="pane-b" id="modList"></div>
-      <div style="padding:9px 12px;border-top:1px solid var(--line);background:#0a1220;flex:0 0 auto">
-        <div style="font-size:10px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between">
-          <span>${_('COMPLETION')}</span><span id="doneCnt">0 / 0</span>
-        </div>
-        <div style="height:5px;background:#132238;border-radius:3px;overflow:hidden">
-          <i id="doneFill" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#0891b2,#5eead4);transition:width .35s"></i>
-        </div>
-        <div class="leftfoot"><span id="bestQuiz">${_('Test: —')}</span><button class="cbtn2" id="btnResetProg" title="${_('Delete the saved progress, test score and session history')}">${_('Reset progress')}</button></div>
-      </div>
+    <div id="tip" role="region" aria-label="${_('Equipment information')}" hidden></div>
+    <div id="legend">
+      <span><i style="background:#7c756e"></i>${_('Flue gas')}</span>
+      <span><i style="background:#2fd6bd"></i>${_('Inert gas')}</span>
+      <span><i style="background:#ff8a2b"></i>${_('Hydrocarbon')}</span>
+      <span><i style="background:#d6ecff"></i>${_('Air')}</span>
+      <span><i style="background:#3f9cc0"></i>${_('Water')}</span>
     </div>
-    <!-- ---------- CENTER: 3D SCENE ---------- -->
-    <div id="center">
-      <canvas id="gl"></canvas>
-      <div id="labels"></div>
-      <div id="tip"></div>
-      <div id="hud">
-        <span id="stageBadge">${_('Ready')}</span>
-        <div class="hud-card" id="hudCard">
-          <h4><span id="hudIcon">⚓</span><span id="hudTitle">${_('IGS 3D Training Simulator')}</span></h4>
-          <p id="hudText">${_('Select a lesson from the menu on the left. Drag with the mouse to rotate the 3D scene, use the wheel to zoom, and click a label to see equipment information.')}</p>
-        </div>
-      </div>
-      <div id="viewbar">
-        <button class="vbtn on" id="vLabels" title="${_('Labels (L)')}">🏷</button>
-        <button class="vbtn on" id="vCut" title="${_('Cutaway view (C)')}">◧</button>
-        <button class="vbtn on" id="vFlow" title="${_('Gas flow (F)')}">💨</button>
-        <button class="vbtn" id="vWire" title="${_('Wireframe (W)')}">◇</button>
-        <button class="vbtn" id="vSea" title="${_('Sea / waves (S)')}">🌊</button>
-        <button class="vbtn" id="vScene" title="${_('Schematic / Ship view (G)')}">🚢</button>
-        <button class="vbtn" id="vReset" title="${_('Reset camera (R)')}">⟳</button>
-      </div>
-      <div id="legend">
-        <b>${_('Gas Color Code')}</b>
-        <div><i style="background:#7c8697"></i>${_('Flue gas (raw, hot)')}</div>
-        <div><i style="background:#3ee0c8"></i>${_('Inert gas (scrubbed, &lt;5% O₂)')}</div>
-        <div><i style="background:#fb923c"></i>${_('Hydrocarbon vapor')}</div>
-        <div><i style="background:#e2f2ff"></i>${_('Fresh air (21% O₂)')}</div>
-        <div><i style="background:#5b8fd6"></i>${_('Sea water / sealing water')}</div>
-      </div>
-      <div id="camstrip"></div>
-      <div id="playbar">
-        <button class="pbtn" id="pPrev" title="${_('Previous step')}">⏮</button>
-        <button class="pbtn primary" id="pPlay" title="${_('Play / Pause')}">▶</button>
-        <button class="pbtn" id="pNext" title="${_('Next step')}">⏭</button>
-        <div id="progWrap">
-          <div id="progLbl"><span id="progName">${_('No lesson selected')}</span><span id="progStep">–</span></div>
-          <div id="progBar"><i id="progFill"></i></div>
-        </div>
-        <div class="spd">
-          <button data-s="0.5">0.5×</button>
-          <button data-s="1" class="on">1×</button>
-          <button data-s="2">2×</button>
-          <button data-s="4">4×</button>
-        </div>
-        <button class="pbtn" id="pInfo" title="${_('Lesson notes')}">📖</button>
-      </div>
+  </main>
+
+  <section id="dock" aria-label="${_('Lesson')}">
+    <div id="card">
+      <div class="meta"><span id="stageBadge"></span><span id="progStep"></span></div>
+      <h1 id="hudTitle"></h1>
+      <p id="hudText" aria-live="polite"></p>
+      <div id="hudAct"></div>
     </div>
-    <!-- ---------- RIGHT: INSTRUMENT PANEL ---------- -->
-    <div class="pane" id="right">
-      <div class="pane-h" style="padding:7px 10px">
-        <div class="tabs"><button class="tab on" id="tabBmon">${_('Monitoring')}</button><button class="tab" id="tabBctl">${_('Control')}</button></div>
-        <span class="spacer"></span>
-        <span id="clk" style="font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums">00:00</span>
-      </div>
-      <div class="pane-b" id="tabCtl" style="display:none"></div>
-      <div class="pane-b" id="tabMon">
-        <div class="sect">
-          <h5>${_('Plant Parameters')}</h5>
-          <div class="gauges">
-            <div class="gauge" id="g-o2"><div class="gl">${_('Supply O₂')}</div><div class="gv"><span id="v-o2">20.9</span><span class="gu">%</span></div><div class="gbar"><i id="b-o2"></i></div></div>
-            <div class="gauge" id="g-press"><div class="gl">${_('Deck Pressure')}</div><div class="gv"><span id="v-press">0</span><span class="gu">mmWG</span></div><div class="gbar"><i id="b-press"></i></div></div>
-            <div class="gauge" id="g-temp"><div class="gl">${_('IG Temperature')}</div><div class="gv"><span id="v-temp">28</span><span class="gu">°C</span></div><div class="gbar"><i id="b-temp"></i></div></div>
-            <div class="gauge" id="g-flow"><div class="gl">${_('Gas Flow')}</div><div class="gv"><span id="v-flow">0</span><span class="gu">m³/h</span></div><div class="gbar"><i id="b-flow"></i></div></div>
-            <div class="gauge" id="g-scr"><div class="gl">${_('Scrubber Water')}</div><div class="gv"><span id="v-scr">0</span><span class="gu">%</span></div><div class="gbar"><i id="b-scr"></i></div></div>
-            <div class="gauge" id="g-seal"><div class="gl">${_('Water Seal Lvl.')}</div><div class="gv"><span id="v-seal">100</span><span class="gu">%</span></div><div class="gbar"><i id="b-seal"></i></div></div>
-          </div>
-        </div>
-        <div class="sect">
-          <h5>${_('Equipment Status')}</h5>
-          <div class="eqlist" id="eqList"></div>
-        </div>
-        <div class="sect">
-          <h5>${_('Cargo Pumps — Steam Turbine')}</h5>
-          <div class="phead"><span>${_('Pump')}</span><span>${_('Speed')}</span><span>rpm</span><span></span></div>
-          <div class="pumpgrid" id="pumpList"></div>
-          <div class="gauges" style="margin-top:9px">
-            <div class="gauge" id="g-cargo"><div class="gl">${_('Cargo Flow')}</div><div class="gv"><span id="v-cargo">0</span><span class="gu">m³/h</span></div><div class="gbar"><i id="b-cargo"></i></div></div>
-            <div class="gauge" id="g-steam"><div class="gl">${_('Steam Pressure')}</div><div class="gv"><span id="v-steam">100</span><span class="gu">%</span></div><div class="gbar"><i id="b-steam"></i></div></div>
-          </div>
-        </div>
-        <div class="sect">
-          <h5>${_('Cargo Tanks — Atmosphere (P / S)')}</h5>
-          <div class="tankgrid" id="tankList"></div>
-          <div style="display:flex;gap:10px;margin-top:7px;font-size:9.5px;color:var(--muted);flex-wrap:wrap">
-            <span>${_('▮ bar = O₂ %')}</span><span>${_('▬ underline = cargo level')}</span><span>${_('■ = branch valve')}</span>
-          </div>
-        </div>
-        <div class="sect">
-          <h5>${_('Trend — O₂ / Pressure')}</h5>
-          <canvas id="trend" width="600" height="200"></canvas>
-          <div style="display:flex;gap:12px;margin-top:6px;font-size:10px;color:var(--muted)">
-            <span style="display:flex;align-items:center;gap:5px"><i style="width:10px;height:2px;background:#38bdf8;display:inline-block"></i>O₂ %</span>
-            <span style="display:flex;align-items:center;gap:5px"><i style="width:10px;height:2px;background:#f59e0b;display:inline-block"></i>${_('Pressure mmWG')}</span>
-            <span style="display:flex;align-items:center;gap:5px"><i style="width:10px;height:2px;background:#fb923c;display:inline-block"></i>HC %</span>
-          </div>
-        </div>
-        <div class="sect">
-          <h5>${_('Alarm &amp; Event Log')}</h5>
-          <div class="alhdr"><button id="alAck" title="${_('Acknowledge all active alarms (ACK)')}">${_('ACKNOWLEDGE')}</button><button id="alSil" title="${_('Silence the horn until the next alarm')}">${_('SILENCE')}</button><button id="alHist" title="${_('Alarm history')}">${_('HISTORY')}</button></div>
-          <div class="alarms" id="alarmList"><div class="no-al">${_('No active alarms')}</div></div>
-        </div>
-      </div>
+    <div id="watch"></div>
+    <div id="playbar">
+      <button class="pbtn" id="pPrev" title="${_('Previous step')}" aria-label="${_('Previous step')}" aria-keyshortcuts="ArrowLeft">${icon('prev')}</button>
+      <button class="pbtn" id="pPlay"></button>
+      <button class="pbtn" id="pNext" title="${_('Next step')}" aria-label="${_('Next step')}" aria-keyshortcuts="ArrowRight">${icon('next')}</button>
+      <div id="progBar"></div>
+      <div class="seg" id="speed" role="group" aria-label="${_('Speed')}">${[0.5, 1, 2, 4].map(s => `<button data-s="${s}">${s}×</button>`).join('')}</div>
+      <button class="btn small" id="pInfo">${icon('doc')}<span>${_('Lesson notes')}</span></button>
     </div>
-  </div>
+  </section>
+
+  <aside id="right" aria-label="${_('Instruments and controls')}">
+    <div class="phead">
+      <div class="seg" role="group" aria-label="${_('Panel')}"><button id="tabBmon" aria-controls="tabMon">${_('Monitoring')}</button><button id="tabBctl" aria-controls="tabCtl">${_('Control')}</button></div>
+      <span id="clk" title="${_('Simulated time')}">00:00</span>
+    </div>
+    <div class="scroll" id="tabCtl"></div>
+    <div class="scroll" id="tabMon">
+      <section><h3 class="cap">${_('Instruments')}</h3><div id="instr"></div></section>
+      <section id="alarmBox"><h3 class="cap">${_('Alarms')}</h3><div id="alarmList"></div>
+        <div class="row"><button class="btn small" id="alAck">${_('Acknowledge all')}</button><button class="btn small" id="alSil">${_('Silence')}</button><button class="btn small" id="alHist">${_('History')}</button></div></section>
+      <section><h3 class="cap">${_('Cargo tanks')}</h3><div id="tankList"></div></section>
+      <section><h3 class="cap">${_('Equipment')}</h3><div id="eqList"></div></section>
+      <section><h3 class="cap">${_('Cargo pumps')}</h3><div id="pumpList"></div></section>
+      <section><h3 class="cap">${_('Trend — active tank')}</h3><canvas id="trend"></canvas><div id="trendKey"></div></section>
+      <section><h3 class="cap">${_('Event log')}</h3><div id="logList"></div></section>
+    </div>
+  </aside>
+
+  <nav id="tabs" aria-label="${_('Panels')}">
+    ${tab('lesson', 'proc', _('Lesson'))}${tab('mon', 'gauge', _('Monitoring'))}${tab('ctl', 'controls', _('Control'))}${tab('prog', 'list', _('Program'))}
+  </nav>
 </div>
 <div id="printArea"></div>
-<!-- ============ MODAL ============ -->
-<div id="modal">
-  <div class="mbox">
-    <div class="mhead"><h3 id="mTitle">${_('Title')}</h3><button class="x" id="mClose">×</button></div>
-    <div class="mbody doc" id="mBody"></div>
-    <div class="mfoot" id="mFoot"></div>
-  </div>
-</div>
+<dialog id="modal" aria-labelledby="mTitle">
+  <div class="mhead"><h2 id="mTitle"></h2><button class="pbtn" id="mClose" title="${_('Close')}" aria-label="${_('Close')}">${icon('close')}</button></div>
+  <div class="mbody doc" id="mBody" tabindex="-1" autofocus></div>
+  <div class="mfoot" id="mFoot"></div>
+</dialog>
 `);
 }

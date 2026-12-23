@@ -38,6 +38,7 @@ There is no build step; the browser loads the files as they are.
 | `src/models/`, `src/engine/` | 3D models and drawing |
 | `vendor/three.js` | The parts of [three.js](https://threejs.org) r188 (MIT) that are used, bundled by `npm run vendor` |
 | `src/ui/` | Interface |
+| `vendor/fonts/` | National Park and IBM Plex Sans Condensed (OFL); the icons in `src/ui/icons.js` are from [Lucide](https://lucide.dev) (ISC) |
 
 ## What is in it
 
@@ -59,8 +60,8 @@ There is no build step; the browser loads the files as they are.
 connected gas volume, tank atmospheres per tank, the boiler-load / flue-gas-O₂ relationship, the steam
 system and the cargo pumps, alarms, automatic shutdowns and a trend recorder.
 
-**Phone and tablet** — the lesson list and the instrument panel open as side drawers (☰ and ⚙); drag with one
-finger to rotate and pinch to zoom.
+**Phone and tablet** — the 3D view stays on top; lesson, monitoring, control and program are four tabs at the
+bottom of the screen. Drag with one finger to rotate and pinch to zoom.
 
 **Free operation control station** — valves, blowers, cargo pumps, steam dump, the branch valve of each
 of the 14 tanks, operating modes, preset states and injectable faults, so the plant can be run

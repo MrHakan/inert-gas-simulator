@@ -14,7 +14,8 @@ süreç hesapları doğru çalışmaya devam etmeli.
 | 1. Ortak kaynak ([PR #5](https://github.com/MrHakan/inert-gas-simulator/pull/5)) | Yayında |
 | 2. Çizim motoru ([PR #6](https://github.com/MrHakan/inert-gas-simulator/pull/6)) | Yayında |
 | 3. Modeller ([PR #7](https://github.com/MrHakan/inert-gas-simulator/pull/7)) | Yayında |
-| 4–5 | Başlamadı, sıra 6. bölümde |
+| 4. Arayüz ([PR #8](https://github.com/MrHakan/inert-gas-simulator/pull/8)) | Yayında |
+| 5. Son kontrol | Başlamadı, 6. bölümde |
 
 `main`'e giden her değişiklik siteyi otomatik yayınlar.
 
@@ -63,30 +64,30 @@ ortak ders mantığı, `src/sim` süreç, `src/models` ile `src/engine` 3D, `src
 - İngilizcenin gemisinde IGG verisi yok; 6.000 m³/h genel eğitim değeridir ve derste öyle yazar.
 - Ders metinlerindeki sayılar tesise aittir. Bir dili öbür tesisle açmak metinle göstergeyi çeliştirir.
 
-## 4. Bulgular: arayüz
+## 4. Arayüz (4. aşama)
 
-Ölçümler Türkçe sürümden, İngilizcesi parantez içinde.
+Kargo kontrol odası ekranı gibi: sakin gri zemin, renk yalnızca anlam taşıdığında.
 
-1. **Yazılar çok küçük.** 368 yazının 206'sı 11 pikselin altında, en küçüğü 8 px (271'in 139'u, en küçük 9 px).
-2. **Klavyeyle kullanılamıyor.** Ders satırları, modül başlıkları, etiketler ve anahtarlar odaklanamayan öğeler:
-   112 adet (105).
-3. ~~Etiketler üst üste biniyor.~~ 2. aşamada çözüldü.
-4. **İlk izlenim.** Kadraj ve sahne 2. aşamada düzeldi. Açılışta hâlâ sahnenin üstüne ders notu penceresi geliyor.
-5. **Bilgi hiyerarşisi yok.** Sağ panel eşit ağırlıkta uzun bir liste. Her şey yeşil ve parlak olduğu için gerçek
-   uyarı öne çıkmıyor.
-6. **Simgeler emoji.** Üst çubuk, görünüm düğmeleri ve modüller işletim sistemine göre farklı görünüyor.
-7. **Çakışmalar.** Renk açıklaması kamera şeridinin altında kalıyor. Yanıcılık diyagramında yazılar üst üste.
-   Ekipman kartı ders kartını örtüyor. Masaüstünde "Tahliyeye hazır" düğmesi kesiliyor.
-8. **Sınav** 30 soruyu tek uzun sayfada gösteriyor.
-9. **Türkçe yazım.** Kesme işareti ve ek hataları var, basit bir taramada 46 adet: "IGS in", "%5 in", "HC yi".
+| Renk | Anlamı |
+| --- | --- |
+| Fildişi levha | Ekipman adı (gemi panolarındaki kazınmış etiketler gibi) |
+| Mavi | Seçili olan ya da kumanda edilebilen |
+| Sarı, kırmızı | Uyarı, alarm. Ana göstergelerin rengi alarm sisteminden gelir (`src/ui/instruments.js`); alarmı olmayan baca gazı O₂'si ile tank değerleri sınır değere bakar |
+| Yeşil | Yalnızca "doğru yanıt", "geçti", "izin verilebilir" |
 
-### Hedef
+- **Ders bölmesi** (`renderDock`, `src/ui/lessons.js`): ne yapılacak, hangi ekipmanda, orada hangi değer değişiyor
+  (`AT`, `src/ui/instruments.js`). Açılışta pencere çıkmaz; ders notu sağda açılır, sahne görünür kalır.
+- **Telefon** (980 px altı): üstte sahne, altında tek panel, en altta dört sekme (`showTab`, `src/ui/view.js`).
+- **Tank planı** (`tankPlan`, `src/ui/monitor.js`): tanklar gemideki yerleriyle; izlemede O₂, kumandada branşman valfi.
+- **`patch()`** (`src/ui/patch.js`): paneller saniyede birkaç kez çizilir; yalnızca değişen yer güncellenir, odak ve
+  tıklama kaybolmaz. Panellere `innerHTML` ile yazmayın.
+- **Yazı tipleri ve simgeler** depoda: National Park ve IBM Plex Sans Condensed (`vendor/fonts`), Lucide simgeleri
+  (`src/ui/icons.js`). Dış sunucudan hiçbir şey yüklenmez.
+- **Yazım:** Türkçe metinlerdeki eksik kesme işaretleri düzeltildi (78 yer). Derslerde ekranı anlatan iki cümle yeni
+  ekrana uyarlandı; teknik bilgi değişmedi.
 
-- Bir kargo kontrol odası ekranı gibi: sakin zemin, renk yalnızca durum ve alarm için.
-- Ders sırasında ekranda üç şey öne çıksın: şimdi ne yapılacak, bunun tesisteki karşılığı, değişen değer.
-- Etiketlerde öncelik ve çakışma çözümü; uzaktan yalnızca ana ekipman, yaklaşınca ayrıntı.
-- En küçük yazı 12 px, tek bir SVG simge seti, tam klavye kullanımı, görünür odak, 4,5:1 kontrast.
-- Telefonda tek elle kullanılabilen ders akışı.
+Başlangıçtaki dokuz bulgunun hepsi kapandı: en küçük yazı 12 px, metin karşıtlığı en az 4,5:1, bütün düğmeler
+klavyeyle kullanılıyor, 390, 1100 ve 1440 px genişlikte taşma yok, sınav soru soru ilerliyor.
 
 ## 5. Bulgular: 3D
 
@@ -102,7 +103,7 @@ Görüntüler: `docs/before/schem.webp` ve `docs/before/ship.webp`.
   Renk ve parlaklık nesneden okunur.
 - **Deniz** geminin kesit düzleminde biter, su kesiti görünür. Makine dairesini kapatan eski hata böyle çözüldü.
 - **Gaz akışı** (`src/engine/flowfx.js`): borularda ucu akış yönünü gösteren çizgiler, tankta bulut, ventte püskürme.
-- **Etiketler:** çakışan etiketlerden önemli olan kalır, ayrıntılar yaklaşınca çıkar (4. bölüm, 3. madde).
+- **Etiketler:** çakışan etiketlerden önemli olan kalır, ayrıntılar yaklaşınca çıkar.
 
 ### Modeller (3. aşama)
 
@@ -134,8 +135,7 @@ Her aşama ayrı bir PR olsun ve tek başına yayınlanabilsin.
 1. **Ortak kaynak.** Bitti, bkz. 3. bölüm.
 2. **Çizim motoru.** Bitti, bkz. 5. bölüm.
 3. **Modeller.** Bitti, bkz. 5. bölüm.
-4. **Arayüz.** Yeni düzen, etiketler, simgeler, ders akışı, sınav, yazım. *Bitti sayılır:* 4. bölümdeki dokuz madde
-   kapanır; 390, 1100 ve 1440 px genişlikte taşma yoktur.
+4. **Arayüz.** Bitti, bkz. 4. bölüm.
 5. **Son kontrol.** Başarım, erişilebilirlik, gerçek telefon, README görüntüleri.
 
 ## 7. Kurallar

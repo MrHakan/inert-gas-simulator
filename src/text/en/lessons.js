@@ -457,7 +457,7 @@ export default {
       ['Afternoon: the pressure is rising',
        'The deck plating warms up and the temperature of the ullage space increases. At constant volume each 1°C adds ≈ 34 mmWG. Watch the pressure curve in the trend graph; it peaks around 14:00.'],
       ['The isolated tank 6P',
-       'The branch valve of 6P is shut: it does not equalise with the main and carries its OWN pressure. Its pressure mark in the tank list is different. An isolated tank is protected only by its own P/V valve; the P/V breaker is on the main and does not protect it.'],
+       'The branch valve of 6P is shut: it does not equalise with the main and carries its OWN pressure. Click 6P in the tank plan on the right: its pressure differs from that of the main. An isolated tank is protected only by its own P/V valve; the P/V breaker is on the main and does not protect it.'],
       ['Night: the pressure is falling',
        'The sun has set, the ullage space cools down and the pressure falls. It must not be allowed to stay below the LOW alarm at 200 mmWG. Set the playback speed to 4× and wait.'],
       {q:'During the night the pressure has fallen to 180 mmWG, below the LOW alarm. What is the correct response?', o:[
@@ -577,7 +577,7 @@ export default {
       ['Checklist',
        'Tick the items of the responsible officer on the form: blank, measuring levels, communication, attendant, rescue equipment, lighting, approval. When every item is green, "ISSUE PERMIT" becomes active.'],
       ['Entry',
-       'The permit has been issued; the gas-free certificate appears on the form and 1P is marked in the tank list. Measurement and ventilation continue throughout the entry; the permit is valid for 8 hours.'],
+       'The permit has been issued; the gas-free certificate appears on the form and 1P gets a dashed frame in the tank plan. Measurement and ventilation continue throughout the entry; the permit is valid for 8 hours.'],
       ['Wrong move: someone wants to open the valve',
        'Someone tries to open the branch valve of 1P by mistake. Press the 1P button on the CONTROL tab: the interlock prevents it and records the event. If it is bypassed, the permit is voided and an alarm sounds.'],
       ['When the permit is voided',
@@ -886,7 +886,7 @@ export default {
    <tr><td><b>O₂ Analyser</b></td><td>Power, warm-up indicator, zero/span calibration — the deck isolating valve does not open until it is verified</td></tr>
    <tr><td><b>Cargo and Environment</b></td><td>Sweet / sour (H₂S) crude, day/night temperature cycle (thermal breathing), mean temperature and swing</td></tr>
    <tr><td><b>Enclosed Space Entry</b></td><td>Select a tank → permit form: live readings, portable fan, checklist, gas-free certificate</td></tr>
-   <tr><td><b>Assessment Session</b></td><td>Starts with your first command; rule violations cost points; IG log book and report (📒 Report)</td></tr>
+   <tr><td><b>Assessment Session</b></td><td>Starts with your first command; rule violations cost points; IG log book and report (Report)</td></tr>
    <tr><td><b>Fault Injection</b></td><td>12 faults + blackout + interlock bypass (instructor panel)</td></tr></table>
    <h4>Exercises worth trying</h4>
    <ol><li><b>Start-up:</b> Reset → water pumps → switch on the O₂ analyser, wait and calibrate → flue gas valve → open the vent → start a blower → wait for O₂ ≤ 5% → open the mast riser → open the deck isolating valve → open the tank valves.</li>

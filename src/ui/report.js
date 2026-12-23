@@ -13,9 +13,9 @@ import { STORE } from './store.js';
    ------------------------------------------------------------------------- */
 export function openAlarmHist(){
   const rows=SIM.alarmHist.map(a=>'<tr><td>'+H(a.tm)+'</td><td>'+(a.l==='a'?'<span class="pill r">ALARM</span>':'<span class="pill a">'+_('WARNING')+'</span>')+
-    '</td><td>'+H(a.m)+'</td><td>'+(a.tAck!=null?clockAt(a.tAck):'—')+'</td><td>'+(a.tClr!=null?clockAt(a.tClr):'<b style="color:#ff8f8f">'+_('active')+'</b>')+'</td></tr>').join('');
+    '</td><td>'+H(a.m)+'</td><td>'+(a.tAck!=null?clockAt(a.tAck):'—')+'</td><td>'+(a.tClr!=null?clockAt(a.tClr):'<b class="bad">'+_('active')+'</b>')+'</td></tr>').join('');
   openModal(_('Alarm History'),
-    '<p style="font-size:12px;color:var(--txt2)">'+_('Last {0} alarms — times raised, acknowledged (ACK) and cleared (simulation time). Acknowledging silences the horn; the indication stays until the alarm condition is removed.', SIM.alarmHist.length)+'</p>'+
+    '<p>'+_('Last {0} alarms — times raised, acknowledged (ACK) and cleared (simulation time). Acknowledging silences the horn; the indication stays until the alarm condition is removed.', SIM.alarmHist.length)+'</p>'+
     '<div style="overflow:auto"><table><tr><th>'+_('Time')+'</th><th>'+_('Level')+'</th><th>'+_('Message')+'</th><th>'+_('ACK')+'</th><th>'+_('Cleared')+'</th></tr>'+
     (rows||'<tr><td colspan="5">'+_('No entries')+'</td></tr>')+'</table></div>',
     [{t:_('Clear history'),f:()=>{ SIM.alarmHist=SIM.alarmHist.filter(a=>a.tClr===null); openAlarmHist(); }},

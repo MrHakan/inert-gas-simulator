@@ -1,101 +1,93 @@
 // Lesson list and step player
 import { _ } from '../i18n.js';
-import { COURSE, REFCARD } from '../lessons/index.js';
+import { COURSE, PARTINFO, REFCARD } from '../lessons/index.js';
 import { PARTS } from '../models/layout.js';
 import { baseState } from '../sim/commands.js';
 import { SIM } from '../sim/sim.js';
-import { drawer } from './buttons.js';
+import { icon } from './icons.js';
+import { instrument, valuesAt } from './instruments.js';
 import { closeModal, openDoc, openFlam, openModal } from './modal.js';
+import { patch } from './patch.js';
 import { openQuiz } from './quiz.js';
 import { $, H, UIST } from './state.js';
 import { STORE, persistProgress } from './store.js';
-import { gotoCam, setScene } from './view.js';
+import { gotoCam, hideTip, setPanel, setScene, showTab } from './view.js';
+
+/** Icon and name of each kind of lesson, and what opens it */
+const KIND={doc:['doc',_('Lesson Notes'),_('Read the notes')],part:['part',_('Equipment'),_('Read the notes')],tour:['tour',_('System Tour')],
+  proc:['proc',_('Procedure')],sim:['sim',_('Simulation')],fault:['fault',_('Fault Scenario')],quiz:['quiz',_('Test'),_('Start the test')],
+  ref:['reference',_('Reference'),_('Open the reference card')],flam:['diagram',_('Diagram'),_('Open the diagram')]};
 
 /* ---------------------------------------------------------------------------
-   LEFT PANEL — module / lesson list
+   LESSON LIST
    ------------------------------------------------------------------------- */
+const open=new Set();
 export function buildModList(){
-  const box=$('modList'); box.innerHTML='';
-  COURSE.forEach((m,mi)=>{
-    const d=document.createElement('div');
-    d.className='mod'+(mi===0?' open':'');
-    d.innerHTML='<div class="mod-t"><div class="ic">'+m.icon+'</div>'+
-      '<div class="nm">'+H(m.name)+'<i>'+H(m.sub)+'</i></div><div class="ar">▸</div></div>'+
-      '<div class="mod-c"></div>';
-    const c=d.querySelector('.mod-c');
-    m.lessons.forEach((l,li)=>{
-      const e=document.createElement('div');
-      e.className='lsn'; e.dataset.m=mi; e.dataset.l=li;
-      e.innerHTML='<div class="n">'+(li+1)+'</div><div class="t">'+H(l.t)+'</div>';
-      e.onclick=()=>loadLesson(mi,li);
-      c.appendChild(e);
-    });
-    d.querySelector('.mod-t').onclick=()=>d.classList.toggle('open');
-    box.appendChild(d);
+  $('modList').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b)return;
+    if(b.dataset.mod){ const m=+b.dataset.mod; open.has(m)?open.delete(m):open.add(m); refreshLessonMarks(); }
+    else loadLesson(+b.dataset.m,+b.dataset.l);
   });
   refreshLessonMarks();
 }
 export function refreshLessonMarks(){
-  let total=0,done=0;
-  COURSE.forEach((m,mi)=>m.lessons.forEach((l,li)=>{
-    total++;
-    const el=document.querySelector('.lsn[data-m="'+mi+'"][data-l="'+li+'"]');
-    if(!el)return;
-    const isDone=!!UIST.done[l.id];
-    if(isDone)done++;
-    el.classList.toggle('done',isDone);
-    el.classList.toggle('active',UIST.mod===mi&&UIST.les===li);
-  }));
-  $('doneCnt').textContent=done+' / '+total;
-  $('doneFill').style.width=(total?done/total*100:0)+'%';
-  $('progPct').textContent=_('{0}%', Math.round(total?done/total*100:0));
+  const all=COURSE.flatMap(m=>m.lessons), done=all.filter(l=>UIST.done[l.id]).length;
+  patch($('modList'),COURSE.map((m,mi)=>{
+    const n=m.lessons.filter(l=>UIST.done[l.id]).length, on=open.has(mi);
+    return '<div class="mod" data-key="m'+mi+'"><button class="mod-t" data-mod="'+mi+'" aria-expanded="'+on+'"><span class="no">'+(mi+1)+'</span>'+
+      '<span class="nm">'+H(m.name)+'<small>'+H(m.sub)+'</small></span><span class="cnt">'+n+'/'+m.lessons.length+'</span>'+icon('next')+'</button>'+
+      (on?'<ul>'+m.lessons.map((l,li)=>'<li><button class="lsn'+(UIST.done[l.id]?' done':'')+'" data-m="'+mi+'" data-l="'+li+'"'+
+        (UIST.mod===mi&&UIST.les===li?' aria-current="true"':'')+'>'+icon(UIST.done[l.id]?'check':KIND[l.kind][0])+'<span>'+H(l.t)+
+        (UIST.done[l.id]?'<span class="sr"> — '+_('completed')+'</span>':'')+'</span></button></li>').join('')+'</ul>':'')+'</div>';
+  }).join(''));
+  $('doneCnt').textContent=done+' / '+all.length;
+  $('doneFill').style.width=(done/all.length*100)+'%';
 }
 /* ---------------------------------------------------------------------------
    LESSON LOADING
    ------------------------------------------------------------------------- */
 export function curLesson(){ return (UIST.mod!=null)?COURSE[UIST.mod].lessons[UIST.les]:null; }
-export function loadLesson(mi,li){
-  drawer(null);
-  UIST.mod=mi; UIST.les=li; UIST.step=-1; UIST.stepT=0; UIST.playing=false; UIST.answered=null;
-  STORE.put('last',{m:mi,l:li,id:COURSE[mi].lessons[li].id});
+/** read: open the notes, test or diagram of the lesson at once. Not at the start of the program: there the scene comes first. */
+export function loadLesson(mi,li,read=true){
   const L=COURSE[mi].lessons[li];
+  UIST.mod=mi; UIST.les=li; UIST.step=-1; UIST.stepT=0; UIST.playing=false; UIST.answered=null; UIST.finished=false;
+  STORE.put('last',{m:mi,l:li,id:L.id});
+  open.add(mi);
+  closeModal(); hideTip(); showTab('lesson');
   setScene(L.scene||'schem');
   baseState();
-  $('hudIcon').textContent=L.hud?L.hud.i:'📘';
-  $('hudTitle').textContent=L.hud?L.hud.t:L.t;
-  $('hudText').textContent=L.hud?L.hud.x:'';
-  $('progName').textContent=L.t;
-  $('stageBadge').textContent=({doc:_('Lesson Notes'),tour:_('System Tour'),part:_('Equipment'),proc:_('Procedure'),
-    sim:_('Simulation'),fault:_('Fault Scenario'),quiz:_('Test'),ref:_('Reference'),flam:_('Diagram')})[L.kind]||_('Lesson');
+  $('whereMod').textContent=COURSE[mi].name;
+  $('whereLes').textContent=L.t;
   if(L.cam&&PARTS[L.cam]) gotoCam(L.cam);
-  setModeChip(L.t);
   refreshLessonMarks();
-  renderHudActions();
-  if(L.kind==='quiz'){ UIST.quizAns=[]; UIST.quizDone=false; openQuiz(); }
-  else if(L.kind==='ref') openModal(_('Quick Reference Card'),REFCARD,[{t:_('Close'),c:'pri',f:closeModal}]);
-  else if(L.kind==='flam'){ openFlam(); markDone(); }
-  else if(L.kind==='doc'||L.kind==='part'){ openDoc(); }
-  if(L.steps){ UIST.step=-1; nextStep(); UIST.playing=true; }
-  updatePlayBtn();
-  updateProg();
+  if(L.steps){ nextStep(); UIST.playing=true; }
+  else if(read) openLesson();
+  renderDock();
 }
-export function markDone(){ const L=curLesson(); if(L){ UIST.done[L.id]=true; refreshLessonMarks(); persistProgress(); } }
-function setModeChip(t){ $('modeTxt').textContent=t.toUpperCase(); }
+/** Notes, test, card or diagram of the present lesson */
+export function openLesson(){
+  const L=curLesson(); if(!L)return;
+  if(L.kind==='quiz') openQuiz();
+  else if(L.kind==='ref') openModal(_('Quick Reference Card'),REFCARD,[{t:_('Close'),c:'pri',f:()=>{ markDone(); closeModal(); }}]);
+  else if(L.kind==='flam'){ openFlam(); markDone(); }
+  else openDoc();
+}
+export function markDone(){ const L=curLesson(); if(L&&!UIST.done[L.id]){ UIST.done[L.id]=true; refreshLessonMarks(); persistProgress(); } renderDock(); }
 /* ---------------------------------------------------------------------------
    STEP PLAYER
    ------------------------------------------------------------------------- */
 export function nextStep(){
   const L=curLesson(); if(!L||!L.steps)return;
-  if(UIST.step>=L.steps.length-1){ UIST.playing=false; markDone(); updatePlayBtn(); return; }
+  if(UIST.step>=L.steps.length-1){ UIST.playing=false; UIST.finished=true; markDone(); return; }
   UIST.step++; UIST.stepT=0; UIST.answered=null;
   const s=L.steps[UIST.step];
   if(s.act) try{ s.act(); }catch(err){ console.warn(err); }
   if(s.cam) gotoCam(s.cam);
-  renderHudActions();
-  updateProg();
+  renderDock();
 }
 export function prevStep(){
   const L=curLesson(); if(!L||!L.steps)return;
+  if(UIST.finished){ UIST.finished=false; renderDock(); return; }
   if(UIST.step<=0)return;
   // to step back, rebuild the lesson from the start and replay quickly up to that step
   const target=UIST.step-1;
@@ -107,73 +99,72 @@ export function prevStep(){
   }
   UIST.stepT=0; UIST.answered=null;
   const s=L.steps[target]; if(s&&s.cam) gotoCam(s.cam);
-  renderHudActions(); updateProg();
+  renderDock();
 }
-function updateProg(){
-  const L=curLesson();
-  if(!L||!L.steps){ $('progFill').style.width=(L&&UIST.done[L.id])?'100%':'0%'; $('progStep').textContent='–'; return; }
-  const n=L.steps.length, i=Math.max(UIST.step,0)+1;
-  $('progFill').style.width=(i/n*100)+'%';
-  $('progStep').textContent=_('Step {0} / {1}', i, n);
+export function togglePlay(){ if(!UIST.finished) UIST.playing=!UIST.playing; renderDock(); }
+/** The lesson after the present one: [module, lesson] */
+function following(){
+  const {mod:m,les:l}=UIST;
+  return l+1<COURSE[m].lessons.length?[m,l+1]:m+1<COURSE.length?[m+1,0]:null;
 }
-export function updatePlayBtn(){ $('pPlay').textContent=UIST.playing?'❚❚':'▶'; }
-/* Step card and interaction buttons inside the HUD */
-function renderHudActions(){
-  const L=curLesson(); const card=$('hudCard');
-  const old=card.querySelector('.sa'); if(old)old.remove();
-  const oldq=card.querySelector('.hq'); if(oldq)oldq.remove();
-  if(!L||!L.steps||UIST.step<0)return;
-  const s=L.steps[UIST.step];
-  if(s.choices){
-    $('hudIcon').textContent='❓';
-    $('hudTitle').textContent=_('Assessment');
-    $('hudText').textContent=s.choices.q;
-    const box=document.createElement('div'); box.className='hq';
-    box.style.cssText='margin-top:9px;display:flex;flex-direction:column;gap:5px';
-    s.choices.opts.forEach((o,i)=>{
-      const b=document.createElement('button');
-      b.className='sabtn'; b.style.cssText='text-align:left;white-space:normal;line-height:1.4';
-      b.textContent=String.fromCharCode(65+i)+') '+o.t;
-      b.onclick=()=>answerChoice(i);
-      box.appendChild(b);
-    });
-    card.appendChild(box);
+/* ---------------------------------------------------------------------------
+   LESSON PANEL — what to do now, where in the plant, which value changes
+   ------------------------------------------------------------------------- */
+const present=()=>{ const L=curLesson(); return L?.steps&&UIST.step>=0?L.steps[UIST.step]:null; };
+export function renderDock(){
+  const L=curLesson(); if(!L)return;
+  const s=present(), n=L.steps?.length, next=following();
+  const go=next?'<button class="btn pri" data-do="following">'+_('Next lesson')+icon('next')+'</button><span class="hint">'+H(COURSE[next[0]].lessons[next[1]].t)+'</span>':'';
+  let title=L.hud.t, text=L.hud.x, act='';
+  if(UIST.finished){
+    title=_('Lesson completed'); text=H(L.t);
+    act=go+'<button class="btn" data-do="again">'+_('Repeat')+'</button>';
+  }else if(!s) act='<button class="btn'+(UIST.done[L.id]?'':' pri')+'" data-do="open">'+KIND[L.kind][2]+'</button>'+(L.hands?'<button class="btn" data-do="ctl">'+icon('controls')+_('Open the Control tab')+'</button>':'')+(UIST.done[L.id]?go:'');
+  else if(s.choices){
+    const a=UIST.answered;
+    title=s.choices.q; text='';
+    act='<div class="opts">'+s.choices.opts.map((o,i)=>'<button class="opt'+(a===null?'':o.ok?' right':i===a?' wrong':'')+'" data-opt="'+i+'"'+(a===null?'':' disabled')+'>'+
+      '<b>'+String.fromCharCode(65+i)+'</b><span>'+H(o.t)+'</span></button>').join('')+'</div>';
+    if(a!==null){ const o=s.choices.opts[a];
+      act+='<div class="fb '+(o.ok?'right':'wrong')+'">'+icon(o.ok?'check':'close')+'<span>'+H(o.fb)+'</span></div><button class="btn pri" data-do="next">'+_('Continue')+icon('next')+'</button>'; }
   }else{
-    $('hudIcon').textContent=s.warn?'⚠️':(L.hud?L.hud.i:'📘');
-    $('hudTitle').textContent=s.t;
-    $('hudText').textContent=s.d;
-    if(s.manual){
-      const box=document.createElement('div'); box.className='sa';
-      box.style.cssText='margin-top:9px;display:flex;gap:6px;flex-wrap:wrap';
-      const b=document.createElement('button');
-      b.className='sabtn pri'; b.textContent=_('Apply and continue ▸');
-      b.onclick=()=>{ nextStep(); };
-      box.appendChild(b);
-      card.appendChild(box);
-    }
+    title=s.t; text=s.d;
+    if(s.manual) act='<button class="btn pri" data-do="next">'+_('Apply and continue')+icon('next')+'</button>';
+    else if(s.until) act=(L.hands?'<button class="btn" data-do="ctl">'+icon('controls')+_('Open the Control tab')+'</button>':'')+
+      '<span class="hint">'+(L.hands?_('Do this on the Control tab. The step goes on when the plant gets there.'):_('Goes on when the plant gets there.'))+'</span>';
   }
+  $('stageBadge').innerHTML=icon(KIND[L.kind][0])+(s?.choices&&!UIST.finished?_('Your decision'):KIND[L.kind][1]);
+  $('progStep').textContent=s&&!UIST.finished?_('Step {0} / {1}', UIST.step+1, n):'';
+  $('dock').classList.toggle('ask',!!s?.choices&&!UIST.finished);
+  $('dock').classList.toggle('steps',!!n);
+  patch($('hudTitle'),H(title)); patch($('hudText'),H(text)); patch($('hudAct'),act);
+  $('pPrev').disabled=!n||(UIST.step<=0&&!UIST.finished); $('pNext').disabled=!n||UIST.finished; $('pPlay').disabled=!n||UIST.finished;
+  $('pInfo').hidden=!L.steps||!L.doc;
+  const p=$('pPlay'), t=UIST.playing?_('Pause'):_('Play'); patch(p,icon(UIST.playing?'pause':'play')); p.title=t+' ('+_('Space')+')'; p.setAttribute('aria-label',t);
+  renderWatch();
 }
-function answerChoice(i){
-  const L=curLesson(); const s=L.steps[UIST.step];
-  const o=s.choices.opts[i];
+/** Name of a piece of equipment as it stands on its plate */
+const plateOf=key=>key==='main'?_('Whole plant'):key==='ship'?_('The ship'):/^tank\d+$/.test(key)?_('Tank {0}', SIM.tanks[+key.slice(4)-1].name):(PARTINFO[key]?.n||'').replace(/\s*[(—].*$/,'');
+/** Values beside the step and the time that has passed in it; called several times a second */
+export function renderWatch(){
+  const L=curLesson(); if(!L)return;
+  const s=present(), key=s?.cam||L.part||L.cam||'main', tank=/^tank\d+$/.test(key)?SIM.tanks[+key.slice(4)-1]:SIM.active();
+  patch($('watch'),'<button class="plate" data-cam="'+key+'" title="'+_('Show in the scene')+'">'+H(plateOf(key))+'</button>'+valuesAt(key,tank).map(k=>instrument(k,tank)).join(''));
+  const n=L.steps?.length||0;
+  patch($('progBar'),Array.from({length:n},(_x,k)=>{
+    const part=k<UIST.step||UIST.finished?1:k>UIST.step?0:s.manual||s.choices||s.until?0.5:Math.min(UIST.stepT/(s.dur||6),1);
+    return '<i'+(k===UIST.step&&!UIST.finished?' class="cur"':'')+'><b style="width:'+Math.round(part*100)+'%"></b></i>'; }).join(''));
+}
+function answer(i){
+  const o=present().choices.opts[i];
   UIST.answered=i;
-  const card=$('hudCard');
-  const box=card.querySelector('.hq');
-  if(box){
-    [...box.children].forEach((b,k)=>{
-      b.disabled=true;
-      if(s.choices.opts[k].ok){ b.style.background='#0f3320'; b.style.borderColor='#2c7a4b'; b.style.color='#a7f0c4'; }
-      else if(k===i){ b.style.background='#3a1414'; b.style.borderColor='#8f2b2b'; b.style.color='#ffb6b6'; }
-    });
-    const fb=document.createElement('div');
-    fb.style.cssText='margin-top:8px;font-size:11.5px;padding:8px 10px;border-radius:7px;line-height:1.5;'+
-      (o.ok?'background:#0b2015;border-left:3px solid #22c55e;color:#a7f0c4':'background:#200d0d;border-left:3px solid #ef4444;color:#ffb6b6');
-    fb.textContent=(o.ok?'✔ ':'✘ ')+o.fb;
-    box.appendChild(fb);
-    const nb=document.createElement('button');
-    nb.className='sabtn pri'; nb.textContent=_('Continue ▸'); nb.style.marginTop='8px';
-    nb.onclick=()=>nextStep();
-    box.appendChild(nb);
-  }
+  renderDock();
   SIM.event(o.ok?_('CORRECT'):_('WRONG'),o.fb,o.ok?'i':'w');
 }
+$('dock').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled)return;
+  if(b.dataset.opt) answer(+b.dataset.opt);
+  else if(b.dataset.cam) gotoCam(b.dataset.cam);
+  else ({next:nextStep,open:openLesson,again:()=>loadLesson(UIST.mod,UIST.les),ctl:()=>{ setPanel('ctl'); showTab('ctl'); },
+         following:()=>loadLesson(...following())})[b.dataset.do]?.();
+});

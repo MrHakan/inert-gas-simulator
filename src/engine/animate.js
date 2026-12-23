@@ -5,7 +5,7 @@ import { C } from '../models/palette.js';
 import { SET } from '../plant/index.js';
 import { SIM } from '../sim/sim.js';
 import { VALVES } from '../sim/valves.js';
-import { $, UIST } from '../ui/state.js';
+import { UIST } from '../ui/state.js';
 import { PICK } from './labels.js';
 import { MAT } from './materials.js';
 import { clamp, lerp, mixC } from './math.js';
@@ -105,9 +105,4 @@ export function animateNodes(dt,T){
   /* --- highlight the selected part --- */
   const hk=PICK.hover||PICK.sel, lit=PARTS[hk]?.nodes||[];
   for(const n of SCENE.all()) n.hi=lit.includes(n)?0.16+0.07*Math.sin(T*3.4):Math.max(0,n.hi-dt*2.2);
-
-  /* --- red warning while tripped --- */
-  const trip=!!SIM.trip;
-  $('modeChip').style.borderColor=trip?'#8f2b2b':'#23496e';
-  document.querySelector('#modeChip .dot').style.background=trip?'#ef4444':(SIM.flow>100?'#22c55e':'#38bdf8');
 }

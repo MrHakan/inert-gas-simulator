@@ -8,10 +8,10 @@ const [text, parts, quiz, reference, help] = await Promise.all(
 export const PARTINFO = parts, QUIZ = quiz, REFCARD = reference, HELPDOC = help;
 
 export const COURSE = structure.map(m => ({
-  id: m.id, icon: m.icon, name: text[m.id][0], sub: text[m.id][1],
+  id: m.id, name: text[m.id][0], sub: text[m.id][1],
   lessons: m.lessons.map(l => {
-    const { icon, steps, ...rest } = l, T = text[l.id];
-    const L = { ...rest, t: T.t, hud: { i: icon, t: T.hud[0], x: T.hud[1] } };
+    const { steps, ...rest } = l, T = text[l.id];
+    const L = { ...rest, t: T.t, hud: { t: T.hud[0], x: T.hud[1] } };
     if (T.doc) L.doc = T.doc;
     if (steps) L.steps = steps.map((s, i) => {
       const x = T.steps[i];

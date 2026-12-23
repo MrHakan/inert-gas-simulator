@@ -3,7 +3,9 @@ import { _ } from '../i18n.js';
 import { SET } from '../plant/index.js';
 import { SIM } from '../sim/sim.js';
 import { clockAt } from './format.js';
+import { icon } from './icons.js';
 import { closeModal, openModal } from './modal.js';
+import { patch } from './patch.js';
 import { $, H, UIST } from './state.js';
 
 /* ---------------------------------------------------------------------------
@@ -36,7 +38,7 @@ export function openPermit(id){
   renderPermit(false);
   clearInterval(UIST.permitTimer);
   UIST.permitTimer=setInterval(()=>{
-    if(!$('modal').classList.contains('show')||UIST.permitId!==id||!$('pmLive')){ clearInterval(UIST.permitTimer); return; }
+    if(!$('modal').open||UIST.permitId!==id||!$('pmLive')){ clearInterval(UIST.permitTimer); return; }
     renderPermit(true);
   },1000);
 }
@@ -48,10 +50,10 @@ function renderPermit(live){
   h+='<div class="phdr"><div><b>'+H(t.name)+'</b> '+_('— enclosed space entry permit · sim time {0}', SIM.clock())+'</div>'+
      '<div class="pst '+(P?(P.void?'bad':'ok'):'')+'">'+(P?(P.void?_('VOID — {0}', H(P.why)):_('PERMIT ISSUED · {0} → {1}', H(P.tm), H(P.untilTm))):_('NO PERMIT'))+'</div></div>';
   h+='<h4>'+_('Measurement and isolation (live)')+'</h4><div class="chk">'+auto.map(a=>
-     '<div class="ck '+(a[1]?'ok':'bad')+'"><span class="ci">'+(a[1]?'✔':'✘')+'</span><span class="ct">'+H(a[0])+'</span><span class="cv">'+H(a[2])+'</span></div>').join('')+'</div>';
-  h+='<div class="btnrow" style="margin:2px 0 12px"><button class="cbtn2'+(t.pvent?' on':'')+'" id="pmVent">'+
-     (t.pvent?_('STOP the portable fan'):_('START the portable fan'))+'</button>'+
-     '<span class="ctlnote" style="margin:0 0 0 6px">'+_('Portable fan ≈ 2,500 m³/h — in a large tank it takes hours for the H₂S / HC to fall (4× speed recommended).')+'</span></div>';
+     '<div class="ck '+(a[1]?'ok':'bad')+'"><span class="ci">'+icon(a[1]?'check':'close')+'</span><span class="ct">'+H(a[0])+'</span><span class="cv">'+H(a[2])+'</span></div>').join('')+'</div>';
+  h+='<div class="btnrow"><button class="btn small" aria-pressed="'+!!t.pvent+'" id="pmVent">'+
+     (t.pvent?_('STOP the portable fan'):_('START the portable fan'))+'</button></div>'+
+     '<p class="note1">'+_('Portable fan ≈ 2,500 m³/h — in a large tank it takes hours for the H₂S / HC to fall (4× speed recommended).')+'</p>';
   h+='<h4>'+_('Checklist (responsible officer)')+'</h4><div class="chk">'+PERMIT_MAN.map(m=>
      '<label class="ck man '+(chk[m[0]]?'ok':'')+'"><input type="checkbox" data-pm="'+m[0]+'"'+(chk[m[0]]?' checked':'')+'><span class="ct">'+H(m[1])+'</span></label>').join('')+'</div>';
   if(P&&!P.void){
@@ -72,9 +74,9 @@ function renderPermit(live){
   if(P&&!P.void) btns.push({t:_('Close the permit (work finished)'),f:()=>{ delete SIM.permits[id];
     SIM.event(_('PERMIT'),_('{0} entry permit closed — personnel counted, work completed', t.name),'i'); renderPermit(false); }});
   else if(P&&P.void) btns.push({t:_('Delete the void record'),f:()=>{ delete SIM.permits[id]; renderPermit(false); }});
-  else btns.push({t:_('ISSUE PERMIT'),c:'gr',id:'pmIssue',f:()=>issuePermit(id)});
+  else btns.push({t:_('ISSUE PERMIT'),c:'pri',id:'pmIssue',f:()=>issuePermit(id)});
   btns.push({t:_('Close'),c:'pri',f:closeModal});
-  if(live) $('mBody').innerHTML=h; else openModal(_('Enclosed Space Entry Permit — {0}', t.name),h,btns);
+  if(live) patch($('mBody'),h); else openModal(_('Enclosed Space Entry Permit — {0}', t.name),h,btns);
   const ib=$('pmIssue'); if(ib) ib.disabled=!(allAuto&&allMan);
   $('mBody').querySelectorAll('[data-pm]').forEach(el=>{ el.onchange=()=>{ chk[el.dataset.pm]=el.checked; renderPermit(true); }; });
   const vb=$('pmVent'); if(vb) vb.onclick=()=>{ t.pvent=!t.pvent;

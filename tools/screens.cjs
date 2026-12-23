@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const out = path.resolve(process.argv[2] || 'screens'), edition = process.argv[3] || 'tr';
 const WEBGL = process.argv[4] === 'webgl';
 const page = 'http://localhost:8733/' + (edition === 'en' ? '' : 'tr/') + (WEBGL ? '?webgl' : '?quality=1');
-const HIDE = '#topbar,#hud,#viewbar,#legend,#camstrip,#playbar,#modal,#left,#right{display:none!important}#app{grid-template-rows:1fr!important}#main{grid-template-columns:1fr!important}';
+const HIDE = '#topbar,#strip,#viewbar,#legend,#dock,#left,#right,#tabs{display:none!important}#app{display:block!important}#center{height:100vh}';
 const PLANT = { fans: 2, tanks: 'cargo', op: 'inert', mast: 1, press: 500, pumps: 2, tankState: { level: 0.4, o2: 5 } };
 
 (async () => {
@@ -37,7 +37,7 @@ const PLANT = { fans: 2, tanks: 'cargo', op: 'inert', mast: 1, press: 500, pumps
       await p.evaluate(plant, PLANT);
       const cams = await p.evaluate(s => {
         app.setScene(s); document.getElementById('vLabels').click();
-        return [...document.getElementById('camstrip').children].map(b => b.dataset.k);
+        return [...document.querySelectorAll('#camstrip button')].map(b => b.dataset.k);
       }, scene);
       for (const cam of cams) {
         await p.evaluate(async k => {
@@ -54,6 +54,11 @@ const PLANT = { fans: 2, tanks: 'cargo', op: 'inert', mast: 1, press: 500, pumps
       await p.evaluate(plant, PLANT);
       await p.waitForTimeout(900);
       await p.screenshot({ path: path.join(out, `ui-${name}-main.png`) });
+      for (const tab of name === 'phone' ? ['mon', 'ctl', 'prog'] : ['ctl']) {
+        await p.evaluate(t => { app.setPanel(t); app.showTab(t); }, tab);
+        await p.waitForTimeout(500);
+        await p.screenshot({ path: path.join(out, `ui-${name}-${tab}.png`) });
+      }
       for (const id of ['btnFlam', 'btnQuiz', 'btnRef', 'btnReport']) {
         await p.evaluate(b => document.getElementById(b).click(), id);
         await p.waitForTimeout(500);

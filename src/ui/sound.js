@@ -1,6 +1,7 @@
 // Alarm sounds
 import { _ } from '../i18n.js';
 import { SIM } from '../sim/sim.js';
+import { icon } from './icons.js';
 import { $ } from './state.js';
 import { STORE } from './store.js';
 
@@ -43,10 +44,10 @@ export const SND={
   update(){ this.hornSet(SIM.hornActive()); },
   toggle(){
     this.on=!this.on; if(!this.on) this.hornSet(false); else this.ensure();
-    const b=$('btnSnd'); if(b){ b.textContent=this.on?'🔊':'🔇'; b.classList.toggle('on',this.on);
-      b.title=this.on?_('Audible alarm ON (click to turn off)'):_('Audible alarm OFF (click to turn on)'); }
-    STORE.put('sound',this.on);
-  }
+    this.show(); STORE.put('sound',this.on);
+  },
+  show(){ const b=$('btnSnd'); b.querySelector('.ico').outerHTML=icon(this.on?'sound':'mute'); b.setAttribute('aria-pressed',this.on);
+    b.title=this.on?_('Audible alarm ON (click to turn off)'):_('Audible alarm OFF (click to turn on)'); }
 };
 ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>SND.ensure(),{passive:true}));
 SIM.onAlarm=l=>{ if(l==='w') SND.chime(); };

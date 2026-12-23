@@ -5,6 +5,7 @@ import { SIM } from '../sim/sim.js';
 import { refreshLessonMarks } from './lessons.js';
 import { SND } from './sound.js';
 import { $, UIST } from './state.js';
+import { markView } from './view.js';
 
 /* ---------------------------------------------------------------------------
    SAVED DATA — progress, test score, preferences, session history (localStorage)
@@ -26,11 +27,11 @@ export function restoreProgress(){
   if(d.done&&typeof d.done==='object') UIST.done=Object.assign({},d.done);
   if(d.ui&&typeof d.ui==='object'){
     ['labels','cut','flow','wire','sea'].forEach(k=>{
-      if(typeof d.ui[k]==='boolean'&&UIST[k]!==d.ui[k]){ UIST[k]=d.ui[k];
-        const b=$('v'+k.charAt(0).toUpperCase()+k.slice(1)); if(b) b.classList.toggle('on',UIST[k]); }
+      if(typeof d.ui[k]==='boolean') UIST[k]=d.ui[k];
     });
   }
-  if(d.sound===false&&SND.on){ SND.on=false; const b=$('btnSnd'); if(b){ b.textContent='🔇'; b.classList.remove('on'); } }
+  if(d.sound===false) SND.on=false;
+  SND.show(); markView();
   updateBestQuiz();
 }
 export function lastLesson(){ const l=STORE.get('last',null);

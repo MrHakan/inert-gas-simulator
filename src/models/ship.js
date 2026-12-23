@@ -85,7 +85,7 @@ export function buildShip(){
     addLabel(st.lbl+'P',[st.x,dy,zc],{key:'tank',scene:'ship',small:true,off:[0,-14]});
   });
   flow('smain',[[sealX+4,mainY,mz],[57,mainY,mz]],{type:'ig',r:0.20,scene:'ship'});
-  addLabel(_('Half section — the starboard side is symmetrical (1S…6S, SLOP-S)'),[10,dy-6,-7.6],{key:'tank',scene:'ship',small:true,off:[0,0]});
+  addLabel(_('Half section — the starboard side is symmetrical (1S…6S, SLOP-S)'),[10,dy-6,-7.6],{key:'tank',scene:'ship',small:true,full:true,off:[0,0]});
 
   /* ---- PUMP ROOM between engine room and slop tank ---- */
   const spots=[[-60.7,-3.4],[-59.2,-7.0],[-57.7,-10.6]], TY=-2.32, manX=-3;
