@@ -26,14 +26,10 @@ jobs:
 
       - name: Assemble site
         run: |
-          mkdir -p _site _site/tr
-          # The simulator is one self-contained file per edition: serve the English
-          # edition as the landing page and keep the original names reachable as well.
-          cp IGS-3D-Training-Simulator.html _site/index.html
-          cp IGS-3D-Training-Simulator.html _site/IGS-3D-Training-Simulator.html
-          # Turkish edition (v3): /tr/ and the original file name.
-          cp IGS-3D-Egitim-Simulatoru.html _site/tr/index.html
-          cp IGS-3D-Egitim-Simulatoru.html _site/IGS-3D-Egitim-Simulatoru.html
+          mkdir -p _site
+          # index.html (English), tr/ (Turkish), src/ (shared code and texts),
+          # IGS-3D-*.html (old addresses, they forward to the new pages)
+          cp -r index.html tr src IGS-3D-*.html _site/
           # Skip Jekyll: nothing here needs building, and it would drop _-prefixed paths.
           touch _site/.nojekyll
 

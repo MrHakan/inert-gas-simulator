@@ -1,10 +1,10 @@
 // Plays every lesson of both editions without a browser and checks the process model.
 // node tests/lessons.mjs
-import fs from 'node:fs';
-import vm from 'node:vm';
+import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
-// What the trainee does on the control panel in the hands-on lessons of the Turkish edition.
+// What the trainee does on the control panel in the hands-on lessons.
 const TRAINEE = {
   'l11b#3': ({ SIM }) => { SIM.eq.scrubPump = true; },
   'l11b#4': ({ SIM }) => { SIM.eq.sealPump = true; },
@@ -33,19 +33,21 @@ function stub() {
 
 const problems = [];
 
-function load(file) {
-  const html = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-  const code = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
+/** Loads the application the way the page of this edition does, without a page */
+async function load(lang, plant) {
   const page = stub(), queue = [];
-  const ctx = vm.createContext({
-    document: page, navigator: page, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    console: { log() {}, warn: e => problems.push(e), error: (...e) => problems.push(e.pop()) },
-    addEventListener() {}, requestAnimationFrame() {}, setTimeout: f => queue.push(f), clearTimeout() {}, setInterval() {}, clearInterval() {}, performance, Image: page
-  });
-  ctx.window = ctx;
-  vm.runInContext(code + ';globalThis.app={SIM,COURSE,UIST,VALVES,loadLesson,nextStep,animateNodes,rig,baseState,V,Vt};', ctx, { filename: file });
+  page.documentElement = { lang, dataset: { plant } };
+  const env = {
+    window: globalThis, document: page, navigator: page, Image: page, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    addEventListener() {}, requestAnimationFrame() {}, setTimeout: f => queue.push(f), clearTimeout() {}, setInterval() {}, clearInterval() {}
+  };
+  for (const k in env) Object.defineProperty(globalThis, k, { value: env[k], configurable: true, writable: true });
+  console.warn = e => problems.push(e);
+  console.error = (...e) => problems.push(e.pop());
+  await import('../src/app.js');
   for (let k = 0; k < 40 && queue.length; k++) queue.shift()();   // the boot sequence
-  return ctx.app;
+  const from = f => import(`../src/${f}.js`);
+  return Object.assign({}, ...await Promise.all(['sim/sim', 'sim/valves', 'sim/commands', 'lessons/index', 'ui/state', 'ui/lessons', 'engine/animate', 'plant/index'].map(from)));
 }
 
 function play(app, fps, speed) {
@@ -75,14 +77,33 @@ function play(app, fps, speed) {
   return { goals, missed };
 }
 
-for (const file of ['IGS-3D-Training-Simulator.html', 'IGS-3D-Egitim-Simulatoru.html']) {
-  const app = load(file), { SIM, VALVES, rig, baseState, animateNodes } = app;
+/** Every interface text has its Turkish, and the lessons have the same steps in both languages */
+async function checkTexts() {
+  const src = new URL('../src/', import.meta.url), text = f => import(new URL(`text/${f}.js`, src)).then(m => m.default);
+  const [ui, en, tr] = await Promise.all(['tr/ui', 'en/lessons', 'tr/lessons'].map(text));
+  const missing = fs.readdirSync(src, { recursive: true }).filter(f => f.endsWith('.js') && !f.startsWith('text')).flatMap(f =>
+    [...fs.readFileSync(new URL(f, src), 'utf8').matchAll(/(?<![\w$])_\(('(?:[^'\\]|\\.)*')/g)].map(m => new Function(`return ${m[1]}`)()).filter(t => !(t in ui)));
+  assert.deepEqual(missing, [], 'interface texts without a Turkish translation');
+  const shape = t => Object.entries(t).map(([id, l]) => `${id}: ${l.steps?.map(s => s.o?.length ?? '-').join('') ?? ''}`);
+  assert.deepEqual(shape(en), shape(tr), 'lessons differ in their steps');
+}
+
+const EDITIONS = [['en', 'ship'], ['tr', 'generic']];
+const [lang, plant] = process.argv.slice(2);
+
+if (!lang) {        // one process per edition, side by side
+  await checkTexts();
+  const codes = await Promise.all(EDITIONS.map(e => new Promise(done =>
+    spawn(process.execPath, [import.meta.filename, ...e], { stdio: 'inherit' }).on('exit', done))));
+  process.exitCode = codes.some(Boolean) ? 1 : 0;
+} else {
+  const app = await load(lang, plant), { SIM, VALVES, COURSE, QUIZ, rig, baseState, animateNodes } = app;
   const run = (seconds, dt = 2) => { for (let t = 0; t < seconds; t += dt) { SIM.step(dt); animateNodes(dt / 400, 0); } };
 
   for (const [fps, speed] of [[30, 1], [10, 4]]) {      // a normal pace, and a slow device at 4x speed
     const { goals, missed } = play(app, fps, speed);
     assert.ok(goals > 30, 'lessons were played');
-    assert.deepEqual(missed.filter(id => !SKIPPED.includes(id)), [], `${file}, ${fps} fps, ${speed}x: lesson goals never reached`);
+    assert.deepEqual(missed.filter(id => !SKIPPED.includes(id)), [], `${lang}, ${fps} fps, ${speed}x: lesson goals never reached`);
   }
 
   rig({ fans: 2, tanks: '1P', op: 'inert', mast: 1, press: 300, tankState: { o2: 5 } });
@@ -105,6 +126,7 @@ for (const file of ['IGS-3D-Training-Simulator.html', 'IGS-3D-Egitim-Simulatoru.
   baseState();
   run(10 * 3600);
   assert.equal(SIM.trip, null, 'a stopped plant does not trip');
-  assert.deepEqual(problems.map(String), [], `${file}: errors while playing the lessons`);
-  console.log(`${file}: all checks passed`);
+  assert.match(COURSE.at(-1).lessons.at(-1).t, new RegExp(`\\b${QUIZ.length}\\b`), 'the test lesson names the number of questions');
+  assert.deepEqual(problems.map(String), [], `${lang}: errors while playing the lessons`);
+  console.log(`${lang}: all checks passed`);
 }

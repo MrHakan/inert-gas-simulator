@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-plant="ship">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGS Training Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- media="print": a slow or missing connection does not hold up the page -->
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="src/app.css">
+</head>
+<body>
+<div id="boot">
+  <div class="bc">
+    <div class="bigLogo"></div>
+    <h1>INERT GAS SYSTEM</h1>
+    <p>Crude Oil Tanker · 3D Animated Training Simulator<br><span style="font-size:11.5px;opacity:.7">Based on SOLAS II-2 / FSS Code Ch.15 / ISGOTT 6</span></p>
+    <div class="bar"><i id="bootBar"></i></div>
+    <div class="st" id="bootSt">Starting…</div>
+  </div>
+</div>
+<script>
+  // Browsers do not load modules from a file on disk
+  if (location.protocol === 'file:') document.getElementById('bootSt').textContent = 'Open the page from the web site, or run "node _srv.js" in the project folder and open http://localhost:8733';
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

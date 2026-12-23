@@ -1,53 +1,55 @@
 # Inert Gas System — 3D Training Simulator
 
-An offline, single-file 3D training simulator for the **inert gas system (IGS) of a crude oil tanker**.
-Everything — the WebGL scene, the process model and the whole training programme — lives in one HTML
-file, so it runs on any modern browser with no install, no build step and no network connection.
+A 3D training simulator for the **inert gas system (IGS) of a crude oil tanker** that runs in the browser: the
+plant and the ship in 3D, a process model and a complete training programme, in English and Turkish.
 
 Based on SOLAS II-2 Reg. 4.5.5, FSS Code Chapter 15 and ISGOTT 6.
 
-## Two editions
+| Edition | Address | Plant data |
+| --- | --- | --- |
+| English | <https://mrhakan.github.io/inert-gas-simulator/> | Values of one ship (see *Plant data modelled*) |
+| Türkçe | <https://mrhakan.github.io/inert-gas-simulator/tr/> | Generic training values: 2 × 8,000 m³/h blowers, P/V +1400/−350, breaker +2000/−700, 3 × 4,200 m³/h pumps |
 
-| File | Language | Plant data | Notes |
-| --- | --- | --- | --- |
-| `IGS-3D-Training-Simulator.html` | English | Ship-specific values (see *Plant data modelled*) | Landing page |
-| `IGS-3D-Egitim-Simulatoru.html` | Türkçe | Generic training values (2 × 8,000 m³/h blowers, P/V +1400/−350, breaker +2000/−700, 3 × 4,200 m³/h pumps) | **v3** — carries the newest features listed under *New in v3* |
+Both editions have the same features and lessons. The old addresses (`IGS-3D-….html`) forward to the new ones.
 
-The two editions share the same engine and 3D scene; the English edition will pick up the v3 features
-in a follow-up.
-
-## Running it
-
-**In the browser:**
-
-- English: <https://mrhakan.github.io/inert-gas-simulator/>
-- Türkçe (v3): <https://mrhakan.github.io/inert-gas-simulator/tr/>
-
-Or open the HTML file locally in Chrome, Edge or Firefox. That is all.
-
-If you prefer to serve it over HTTP (for example to open it from another device on the same network):
+## Running it locally
 
 ```bash
 node _srv.js
 ```
 
-then browse to <http://localhost:8733> (English) or <http://localhost:8733/tr> (Türkçe).
+then browse to <http://localhost:8733> (English) or <http://localhost:8733/tr/> (Türkçe). Opening `index.html`
+from the disk does not work: browsers do not load modules from files.
+
+## How the code is organised
+
+There is no build step; the browser loads the files as they are.
+
+| Path | Content |
+| --- | --- |
+| `index.html`, `tr/index.html` | The two pages. `<html lang>` picks the language, `data-plant` the plant |
+| `src/plant/` | Plant data: `ship.js` (English), `generic.js` (Turkish), `common.js` |
+| `src/text/<language>/` | All texts: lessons, test, equipment cards, reference card, help, interface (`tr/ui.js`) |
+| `src/lessons/lessons.js` | Structure and logic of the lessons, shared by both languages |
+| `src/sim/` | Process simulation, valve commands, plant set-ups |
+| `src/models/`, `src/engine/` | 3D models and drawing |
+| `src/ui/` | Interface |
 
 ## What is in it
 
-**9 modules, 41 lessons** (English) · **9 modül, 45 ders** (Türkçe v3)
+**9 modules, 46 lessons**
 
 | Module | Content |
 | --- | --- |
 | Fundamentals | Fire triangle, flammability diagram, inert gas sources, regulatory framework |
 | System components | End-to-end 3D tour, scrubber, blowers, deck water seal, P/V devices, instrumentation |
-| Start-up procedure | Pre-start checks, step-by-step start-up, normal shutdown · v3: interlocked cold start you perform yourself, IGG operation |
-| Cargo operations | Inerting (dilution vs. displacement), loading, discharge, topping-up, COW · v3: day/night thermal breathing cycle |
-| Purging and gas freeing | Purging to HC < 2%, gas freeing, enclosed space entry · v3: entry permit and gas-free certificate |
+| Start-up procedure | Pre-start checks, interlocked cold start you perform yourself, step-by-step start-up, normal shutdown, IGG operation |
+| Cargo operations | Inerting (dilution vs. displacement), loading, discharge, topping-up, day/night thermal breathing, COW |
+| Purging and gas freeing | Purging to HC < 2%, gas freeing, enclosed space entry, entry permit and gas-free certificate |
 | Alarms, faults and safety | Alarm and shutdown list, three fault scenarios, hazards, IG quality and cargo contamination |
 | Cargo pumps and steam | Steam-turbine cargo pumps, the pump → steam → boiler → IG quality chain |
-| Scenarios | Free operation plus 9 abnormal situations · v3: 10th scenario — sour crude / H₂S |
-| Assessment | Quick reference card and a 28-question test (30 questions in v3) |
+| Scenarios | Free operation plus 10 abnormal situations |
+| Assessment | Quick reference card and a knowledge test (33 questions in English, 30 in Turkish) |
 
 **Simulation** — an O₂ mixing model (dilution and displacement), a pressure balance based on the
 connected gas volume, tank atmospheres per tank, the boiler-load / flue-gas-O₂ relationship, the steam
@@ -60,7 +62,7 @@ finger to rotate and pinch to zoom.
 of the 14 tanks, operating modes, preset states and injectable faults, so the plant can be run
 without following a lesson.
 
-## New in v3 (Turkish edition)
+## Operating features
 
 1. **Interlocks and start-up sequence** — blower start is blocked without scrubber water, water seal
    level or a gas source; the deck isolating valve stays locked until the O₂ analyser is warmed up,
@@ -114,7 +116,7 @@ without following a lesson.
 Keyboard: `Space` play/pause · `←` `→` previous/next step · `L` labels · `C` cutaway · `F` gas flow ·
 `W` wireframe · `S` sea · `G` schematic/ship view · `R` reset camera · `Esc` close window.
 
-Progress is kept in the page only in the English edition; the Turkish v3 edition stores it in the browser.
+Progress, best test score and view preferences are kept in the browser and shared by both languages.
 
 ## Tests
 
@@ -123,16 +125,20 @@ node tests/lessons.mjs
 ```
 
 Plays every lesson of both editions without a browser, at a normal pace and on a slow device at 4× speed, and
-fails if a lesson cannot reach its goal. It also checks the O₂ cut-off, the vent valve, a faulty analyser and a
-stopped plant. No dependencies; the Pages workflow runs it before publishing.
+fails if a lesson cannot reach its goal. It also checks the O₂ cut-off, the vent valve, a faulty analyser, a
+stopped plant, missing translations and that both languages have the same lesson steps. No dependencies; the
+Pages workflow runs it before publishing.
+
+```bash
+node tools/screens.cjs <folder> [tr|en]
+```
+
+Takes a picture of every camera and of the main screens (needs Playwright).
 
 ## Publishing
 
-The pages at <https://mrhakan.github.io/inert-gas-simulator/> (English) and
-<https://mrhakan.github.io/inert-gas-simulator/tr/> (Türkçe) are published by
-`.github/workflows/pages.yml` on every push to `main` (and on demand from the Actions tab).
-The workflow copies the simulator files into place and uploads them as the Pages artifact — nothing is
-built, so the published pages are byte-for-byte the files in this repository.
+The site is published by `.github/workflows/pages.yml` on every push to `main` (and on demand from the Actions
+tab). The workflow runs the tests and copies the pages and `src/` as they are; nothing is built.
 
 The first run needs *Settings → Pages → Source* set to **GitHub Actions**; the workflow tries to set
 this itself, so in most cases there is nothing to do.
