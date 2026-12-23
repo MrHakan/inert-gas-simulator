@@ -11,10 +11,10 @@ export default {
    <tr><td>LEL — Alt patlama sınırı</td><td>~%1 hac. HC</td><td>Bu değerin altında karışım fakir, tutuşmaz</td></tr>
    <tr><td>UEL — Üst patlama sınırı</td><td>~%10 hac. HC</td><td>Bu değerin üstünde karışım zengin, tutuşmaz</td></tr>
    <tr><td>Kritik O₂ seviyesi</td><td>%11 hac.</td><td>Bu O₂ altında HC oranı ne olursa olsun tutuşma olmaz</td></tr>
-   <tr><td>Emniyet limiti (IGS)</td><td><b>%8 hac. O₂</b></td><td>%11 e emniyet payı eklenmiş yasal sınır</td></tr></table>
+   <tr><td>Emniyet limiti (IGS)</td><td><b>%8 hac. O₂</b></td><td>%11’e emniyet payı eklenmiş yasal sınır</td></tr></table>
    <h4>Yangın üçgeninin kırılması</h4>
    <p>Tutuşturucu kaynağı tamamen ortadan kaldırmak pratikte imkânsızdır: statik elektrik, pirofor demir sülfür, sıcak yüzey, çarpma kıvılcımı her zaman olasıdır. Yakıtı da kaldıramayız — kargo zaten yakıttır. Geriye tek kontrol edilebilir unsur kalır: <b>OKSİJEN</b>.</p>
-   <div class="note"><b>IGS in temel ilkesi:</b> Tank atmosferindeki oksijeni %8 in altına indirerek ve tankı <b>pozitif basınçta</b> tutarak, hava girişini ve yanıcı karışım oluşumunu önlemek.</div>
+   <div class="note"><b>IGS’in temel ilkesi:</b> Tank atmosferindeki oksijeni %8’in altına indirerek ve tankı <b>pozitif basınçta</b> tutarak, hava girişini ve yanıcı karışım oluşumunu önlemek.</div>
    <h4>Neden pozitif basınç?</h4>
    <p>Tank atmosferi atmosferden yüksek basınçta tutulursa, herhangi bir açıklıktan içeri <b>hava sızamaz</b>; sızıntı daima dışarı doğru olur. Bu nedenle IGS tanklarda daima <code>&gt; 100 mmWG</code> basınç hedeflenir.</p>
    <div class="note warn"><b>Unutmayın:</b> İnert gaz atmosferi <b>solunamaz</b>. O₂ %8 olan bir tank yangın açısından güvenli, insan için ölümcüldür. Gazdan arındırılmamış tanka giriş kesinlikle yasaktır.</div>`},
@@ -32,9 +32,9 @@ export default {
    <h4>Doğru sıralama — hayat kurtarır</h4>
    <table><tr><th>Yanlış</th><th>Doğru</th></tr>
    <tr><td>İnert tanka doğrudan taze hava vermek. Seyrelme yolu yanıcı bölgeden geçer.</td>
-       <td><b>Önce süpürme (purging)</b> ile HC yi %2 nin altına indirmek, <b>sonra</b> gazdan arındırma.</td></tr>
+       <td><b>Önce süpürme (purging)</b> ile HC’yi %2’nin altına indirmek, <b>sonra</b> gazdan arındırma.</td></tr>
    <tr><td>Gaz-free tanka doğrudan kargo almak.</td>
-       <td><b>Önce inertleme</b> ile O₂ yi %8 in altına indirmek, sonra yükleme.</td></tr></table>
+       <td><b>Önce inertleme</b> ile O₂’yi %8’in altına indirmek, sonra yükleme.</td></tr></table>
    <div class="note"><b>Kural:</b> Yanıcı bölgeye girmemenin tek yolu, geçişleri daima <b>inert gaz üzerinden</b> yapmaktır. Hava ↔ hidrokarbon doğrudan geçişi yasaktır.</div>`},
 
   l3:{t:'İnert gaz kaynakları ve bileşimi',
@@ -53,7 +53,7 @@ export default {
    <dt>SO₂</dt><dd>%0,02-0,3 — yakıt kükürdüne bağlı, korozif</dd>
    <dt>CO, NOx, kurum</dt><dd>eser miktar — yıkayıcıda kısmen giderilir</dd>
    <dt>Sıcaklık</dt><dd>200-350°C (yıkayıcı çıkışında deniz suyu +4°C)</dd></dl>
-   <div class="note warn"><b>Kazan yükü ilişkisi:</b> Kazan düşük yükte çalışırken yanma için fazla hava verilir; baca gazındaki O₂ %8-10 a çıkabilir. Bu durumda inert gaz kalitesi bozulur. Çözüm: kazan yükünü artırmak (örn. buhar dump/kondenser devreye almak) veya IGG kullanmak.</div>
+   <div class="note warn"><b>Kazan yükü ilişkisi:</b> Kazan düşük yükte çalışırken yanma için fazla hava verilir; baca gazındaki O₂ %8-10’a çıkabilir. Bu durumda inert gaz kalitesi bozulur. Çözüm: kazan yükünü artırmak (örn. buhar dump/kondenser devreye almak) veya IGG kullanmak.</div>
    <div class="note dgr"><b>CO tehlikesi:</b> Kötü yanma sırasında baca gazında karbon monoksit artar. CO hem zehirli hem de yanıcıdır; tank atmosfer ölçümlerinde dikkate alınmalıdır.</div>`},
 
   l4:{t:'Kural gereklilikleri: SOLAS / FSS / ISGOTT',
@@ -70,12 +70,12 @@ export default {
    <tr><td>Besleme gazı O₂</td><td><b>≤ %5 hac.</b></td></tr>
    <tr><td>Tank atmosferi O₂</td><td><b>≤ %8 hac.</b></td></tr>
    <tr><td>Tank basıncı</td><td>Daima <b>pozitif</b> (tipik ≥100 mmWG)</td></tr>
-   <tr><td>Fan kapasitesi</td><td>Maks. tahliye debisinin <b>≥ %125</b> i</td></tr>
+   <tr><td>Fan kapasitesi</td><td>Maks. tahliye debisinin <b>≥ %125</b>’i</td></tr>
    <tr><td>Geri akış bariyeri</td><td>Su kilidi <b>+</b> geri tepme valfi (2 bağımsız)</td></tr>
    <tr><td>O₂ ölçümü</td><td>Sabit, sürekli, <b>kayıt cihazlı</b></td></tr>
-   <tr><td>Basınç ölçümü</td><td>Sürekli gösterge + kayıt, KKO da tekrarlı</td></tr></table>
+   <tr><td>Basınç ölçümü</td><td>Sürekli gösterge + kayıt, KKO’da tekrarlı</td></tr></table>
    <h4>Kayıt ve dokümantasyon</h4>
-   <p>Her tankın O₂ içeriği ve güverte basıncı kayıt altına alınır. Kargo operasyon planı, IGS durumunu içerir. Gemi/kıyı emniyet kontrol listesinde (<b>Ship/Shore Safety Checklist</b>) IGS in çalışır durumda olduğu teyit edilir.</p>
+   <p>Her tankın O₂ içeriği ve güverte basıncı kayıt altına alınır. Kargo operasyon planı, IGS durumunu içerir. Gemi/kıyı emniyet kontrol listesinde (<b>Ship/Shore Safety Checklist</b>) IGS’in çalışır durumda olduğu teyit edilir.</p>
    <div class="note"><b>Denetimde en sık bulgular:</b> O₂ analizörü kalibrasyonsuz, su kilidi seviye alarmı test edilmemiş, P/V breaker sıvı seviyesi düşük, deck main drenajları tıkalı, alarm/trip testleri kayıtsız.</div>`},
 
   m2:['Sistem Bileşenleri', '3B ekipman turu'],
@@ -103,14 +103,14 @@ export default {
       ['Kargo tankları ve P/V valfleri',
        'Her tankın branşman valfi ve kendi P/V emniyet valfi vardır.'],
       ['Mast riser',
-       'Yükleme ve gazdan arındırmada büyük hacimli gaz atımı buradan yapılır; çıkış hızı ≥30 m/s dir.']]},
+       'Yükleme ve gazdan arındırmada büyük hacimli gaz atımı buradan yapılır; çıkış hızı ≥30 m/s’dir.']]},
 
   l6:{t:'Yıkayıcı kule (Scrubber)',
     hud:['Yıkayıcı Kule',
       '300°C baca gazı, deniz suyu ile yıkanarak soğutulur ve temizlenir.'],
     doc:`<h4>Görevleri</h4>
    <ol><li><b>Soğutma:</b> 200-350°C gaz, deniz suyu sıcaklığının yaklaşık 4°C üstüne indirilir. Aksi hâlde güverte hattı ve tank kaplaması zarar görür.</li>
-   <li><b>SO₂ giderme:</b> Kükürt dioksitin %90-95 i yıkanır. SO₂ + su = sülfüröz/sülfürik asit → şiddetli korozyon.</li>
+   <li><b>SO₂ giderme:</b> Kükürt dioksitin %90-95’i yıkanır. SO₂ + su = sülfüröz/sülfürik asit → şiddetli korozyon.</li>
    <li><b>Kurum ve partikül tutma:</b> Kurum tank içinde birikir, temizliği zorlaştırır ve statik elektrik riski oluşturur.</li></ol>
    <h4>İç yapı</h4>
    <ul><li><b>Venturi boğazı:</b> Gaz hızlandırılır, su damlacıkları ile yoğun temas sağlanır.</li>
@@ -124,12 +124,12 @@ export default {
 
   l7:{t:'İnert gaz fanları (Blowers)',
     hud:['IG Fanları',
-      'İki santrifüj fan; toplam kapasite maksimum tahliye debisinin en az %125 i.'],
+      'İki santrifüj fan; toplam kapasite maksimum tahliye debisinin en az %125’i.'],
     doc:`<h4>Tasarım</h4>
    <dl class="kv">
    <dt>Adet</dt><dd>Genellikle 2 (biri yedek); bazı gemilerde bir fan taze hava moduna alınabilir</dd>
    <dt>Tip</dt><dd>Santrifüj, korozyona dayanıklı kaplamalı çark</dd>
-   <dt>Kapasite</dt><dd>Toplam ≥ maksimum kargo tahliye debisinin <b>%125</b> i (SOLAS)</dd>
+   <dt>Kapasite</dt><dd>Toplam ≥ maksimum kargo tahliye debisinin <b>%125</b>’i (SOLAS)</dd>
    <dt>Basma basıncı</dt><dd>Tipik 0,10-0,25 bar (1000-2500 mmWG)</dd>
    <dt>Malzeme</dt><dd>Asidik yoğuşmaya dayanıklı; salyangoz gövde epoksi/kauçuk kaplı</dd></dl>
    <h4>İşletme kuralları</h4>
@@ -229,7 +229,7 @@ export default {
       ['Fanı çalıştırın',
        'Şimdi "IG Fanı No.1" kilide takılmadan çalışır. Gaz ayar valfini yaklaşık %60 açın; gaz vent hattından atmosfere gidiyor, kalite doğrulanıyor.'],
       ['Kaliteyi bekleyin',
-       'Besleme O₂ %5 in altına inene kadar güverte izolasyonu KİLİTLİDİR. Erken açmayı deneyin ve kilit mesajını okuyun. Kazan yükü düşükse buhar dump ile yükseltin.'],
+       'Besleme O₂ %5’in altına inene kadar güverte izolasyonu KİLİTLİDİR. Erken açmayı deneyin ve kilit mesajını okuyun. Kazan yükü düşükse buhar dump ile yükseltin.'],
       ['Güverteye verin',
        'Mast riser valfini AÇIN (yer değiştiren gazın çıkış yolu), sonra güverte izolasyon valfini AÇIN ve vent valfini KAPATIN.'],
       ['Tank branşmanları',
@@ -260,7 +260,7 @@ export default {
       ['5 — İnert gaz fanını çalıştır',
        'Fan No.1 devreye alınır. Gaz ayar valfi kısmen açılır.'],
       ['6 — Gaz kalitesini doğrula',
-       'O₂ analizörünü izleyin. Besleme O₂ değeri %5 in ALTINA inmelidir. Sistem stabilize olurken bekleyin.'],
+       'O₂ analizörünü izleyin. Besleme O₂ değeri %5’in ALTINA inmelidir. Sistem stabilize olurken bekleyin.'],
       ['7 — Sıcaklık ve yıkayıcı performansını kontrol et',
        'Gaz sıcaklığı deniz suyu +4°C civarında olmalı. Yüksek sıcaklık yıkayıcı sorununa işaret eder.'],
       ['8 — Mast riser valfini aç',
@@ -309,13 +309,13 @@ export default {
       'Kazan soğukken kaynak yok. Bağımsız yakma ünitesi IGG devreye alınır: süpürme → ateşleme → yük → kalite → güverte.'],
     steps:[
       ['Limanda, kazanlar soğuk',
-       'Gemi limanda; ana kazan devre dışı, baca gazı yok. Tanklar inert ama basınç 90 mmWG ye düşmüş, takviye gerekiyor. Tek kaynak: inert gaz jeneratörü (IGG).'],
+       'Gemi limanda; ana kazan devre dışı, baca gazı yok. Tanklar inert ama basınç 90 mmWG’ye düşmüş, takviye gerekiyor. Tek kaynak: inert gaz jeneratörü (IGG).'],
       ['IGG başlatma',
        'Deniz suyu pompası (soğutma/yıkama) ve yakıt beslemesi açık. IGG başlatılıyor: 90 saniye hava süpürmesi, ateşleme, sonra yük yükselir. Çıkış önce vent hattına.'],
       ['Süpürme ve ateşleme',
        'Yanma odası önce hava ile süpürülür (birikmiş yakıt buharı patlayabilir), sonra pilot alev ve ana brülör. Durumu KONTROL sekmesindeki IGG grubundan izleyin.'],
       ['Kaliteyi doğrula',
-       'IGG çıkış valfi açıldı; gaz vent hattından atmosfere veriliyor. Yük yükseldikçe O₂ düşer (%1,5-3,5). %5 in altına inince güverteye verilebilir.'],
+       'IGG çıkış valfi açıldı; gaz vent hattından atmosfere veriliyor. Yük yükseldikçe O₂ düşer (%1,5-3,5). %5’in altına inince güverteye verilebilir.'],
       ['Güverteye takviye',
        'Güverte izolasyonu açıldı, vent kapatıldı. IGG kendi blowerı ile güverte hattını besliyor; otomatik basınç kontrolü 600 mmWG set değerinde.'],
       ['Basınç yükseliyor',
@@ -328,7 +328,7 @@ export default {
         ['IGG trip eder',
          'Hayır, IGG kendi yanmasını sürdürür; sorun karışımın kalitesidir.'],
         ['Hiçbir şey olmaz',
-         'Hayır. Besleme O₂ hızla %8 e çıkar ve güverte beslemesi otomatik kesilir.']]},
+         'Hayır. Besleme O₂ hızla %8’e çıkar ve güverte beslemesi otomatik kesilir.']]},
       ['Alev kesilmesi',
        'Eğitmen arızası: brülör alevi söndü. IGG otomatik trip eder, yakıt kesilir, güverte beslemesi durur. Basınç tekrar düşmeye başlar.'],
       ['Yeniden başlatma',
@@ -361,7 +361,7 @@ export default {
       ['YÖNTEM A — Seyreltme (Dilution)',
        'Gaz tankın ÜSTÜNDEN yüksek hızla verilir, tank atmosferi ile karışır. Basit ama gaz tüketimi yüksektir: tank hacminin 3-5 katı gaz gerekir.'],
       ['Seyreltme sonucu',
-       'O₂ üstel olarak azalır: hızlı başlar, sona doğru yavaşlar. Son %2 lik iyileşme en çok gazı tüketir.'],
+       'O₂ üstel olarak azalır: hızlı başlar, sona doğru yavaşlar. Son %2’lik iyileşme en çok gazı tüketir.'],
       ['YÖNTEM B — Yer değiştirme (Displacement)',
        'Gaz tankın ALTINDAN düşük hızla (~1 m/s) verilir; yoğunluk farkı ile tabakalı bir cephe oluşur ve hava üstten dışarı itilir. Tank hacminin ~1,25 katı gaz yeterlidir.'],
       ['Karşılaştırma',
@@ -404,7 +404,7 @@ export default {
       'Kargo çıkarken oluşan boşluğu inert gaz doldurur. IGS kaybı = vakum + hava girişi riski.'],
     steps:[
       ['Tahliye öncesi hazırlık',
-       'IGS tesisi devrede, gaz kalitesi doğrulanmış, tank atmosferleri inert. Fan kapasitesi tahliye debisinin ≥%125 i olmalıdır.'],
+       'IGS tesisi devrede, gaz kalitesi doğrulanmış, tank atmosferleri inert. Fan kapasitesi tahliye debisinin ≥%125’i olmalıdır.'],
       ['Güverte izolasyon valfi açılır',
        'İnert gaz tanklara beslenmeye hazır. Mast riser KAPALI — gaz kaçmamalı, tankı doldurmalı.'],
       ['Tahliye başlar',
@@ -445,8 +445,8 @@ export default {
    <ul><li>Gündüz-gece sıcaklık farkı gaz hacmini değiştirir.</li>
    <li>Küçük kaçaklar (conta, valf, ullaj portu) kaçınılmazdır.</li>
    <li>Kargo buharlaşması ve emilimi basıncı etkiler.</li></ul>
-   <p>Basınç <b>100 mmWG</b> in altına düşerse hava girişi riski doğar. Bu nedenle güverte basıncı seferde düzenli kaydedilir ve gerektiğinde takviye yapılır.</p>
-   <div class="note"><b>Ölçüm:</b> Takviye sonrası tank atmosferi O₂ değerleri de kontrol edilir — takviye gazının kalitesi kötüyse tank O₂ si yükselebilir.</div>`},
+   <p>Basınç <b>100 mmWG</b>’in altına düşerse hava girişi riski doğar. Bu nedenle güverte basıncı seferde düzenli kaydedilir ve gerektiğinde takviye yapılır.</p>
+   <div class="note"><b>Ölçüm:</b> Takviye sonrası tank atmosferi O₂ değerleri de kontrol edilir — takviye gazının kalitesi kötüyse tank O₂’si yükselebilir.</div>`},
 
   l17b:{t:'Termal nefes alma: gündüz / gece basınç döngüsü',
     hud:['Termal Nefes Alma',
@@ -457,10 +457,10 @@ export default {
       ['Öğleden sonra: basınç yükseliyor',
        'Güverte plakası ısınır, gaz boşluğu sıcaklığı artar. Sabit hacimde her 1°C ≈ 34 mmWG basınç artışı. Trend grafiğinde basınç eğrisini izleyin; saat 14:00 civarında tepe yapar.'],
       ['6P izole tank',
-       '6P nin branşman valfi kapalı: ana hat ile dengelenmiyor, KENDİ basıncını taşıyor. Tank listesindeki basınç işareti farklıdır. İzole tankı yalnızca kendi P/V valfi korur; P/V breaker ana hattadır ve izole tankı korumaz.'],
+       '6P’nin branşman valfi kapalı: ana hat ile dengelenmiyor, KENDİ basıncını taşıyor. Sağdaki tank planında 6P’ye tıklayın: basıncı ana hattınkinden farklıdır. İzole tankı yalnızca kendi P/V valfi korur; P/V breaker ana hattadır ve izole tankı korumaz.'],
       ['Gece: basınç düşüyor',
        'Güneş battı, gaz boşluğu soğuyor ve basınç düşüyor. 100 mmWG altına inmesine izin verilmez. Oynatma hızını 4× yapın ve bekleyin.'],
-      {q:'Gece basınç 80 mmWG ye düştü. Doğru müdahale nedir?', o:[
+      {q:'Gece basınç 80 mmWG’ye düştü. Doğru müdahale nedir?', o:[
         ['Tesisi kısa süreli devreye alıp kaliteyi doğruladıktan sonra topping-up ile basıncı 700-1000 mmWG bandına yükseltmek',
          'Doğru. Takviye gazının kalitesi (O₂ ≤ %5) doğrulanmadan güverteye verilmez; hedef bant, gündüz ısınmasına karşı P/V ayarına (1400) marj bırakır.'],
         ['Mast riseri açıp basıncı sıfırlamak',
@@ -470,17 +470,17 @@ export default {
         ['Tank branşman valflerini kapatmak',
          'Yanlış. Bu basıncı yükseltmez; tankları ayırır ve her tank kendi başına düşmeye devam eder.']]},
       ['Topping-up',
-       'Tesis devreye alındı, kalite doğrulandı, güverte izolasyonu açıldı. Otomatik basınç kontrolü 900 mmWG hedefinde; gündüz ısınmasıyla 1400 e ulaşmayacak marj bırakılıyor.'],
+       'Tesis devreye alındı, kalite doğrulandı, güverte izolasyonu açıldı. Otomatik basınç kontrolü 900 mmWG hedefinde; gündüz ısınmasıyla 1400’e ulaşmayacak marj bırakılıyor.'],
       ['Hedef basınç',
        'Basınç 700 mmWG üstüne çıkıyor. 6P için ayrı işlem: valfi kısa süre açılır, ana hatla dengelenir ve tekrar kapatılır.'],
       ['Kapatma',
        'Güverte izolasyonu kapatıldı, fan durduruldu, 6P dengelendi. Sabah ısınmasında basınç P/V ayarının altında kalacak. Seferde basınç her vardiyada kaydedilir.']],
     doc:`<h4>Termal nefes alma</h4>
-   <p>Kapalı bir gaz hacminde basınç mutlak sıcaklıkla orantılıdır: <code>ΔP ≈ P<sub>mutlak</sub> · ΔT / T ≈ 10330 / 300 ≈ 34 mmWG / °C</code>. Güverte plakası tropik güneşte 50-60°C ye çıkabilir; gaz boşluğu 10-15°C ısınır.</p>
+   <p>Kapalı bir gaz hacminde basınç mutlak sıcaklıkla orantılıdır: <code>ΔP ≈ P<sub>mutlak</sub> · ΔT / T ≈ 10330 / 300 ≈ 34 mmWG / °C</code>. Güverte plakası tropik güneşte 50-60°C’ye çıkabilir; gaz boşluğu 10-15°C ısınır.</p>
    <table><tr><th>Gaz boşluğu ΔT</th><th>Basınç değişimi</th><th>Sonuç</th></tr>
    <tr><td>+5°C</td><td>+170 mmWG</td><td>Normal, marj yeterli</td></tr>
-   <tr><td>+10°C</td><td>+340 mmWG</td><td>1100 mmWG den başlayan tank P/V ayarına (1400) ulaşır — gaz + HC güverteye</td></tr>
-   <tr><td>−10°C</td><td>−340 mmWG</td><td>400 mmWG den başlayan tank 100 mmWG altına düşer — TOPPING-UP</td></tr></table>
+   <tr><td>+10°C</td><td>+340 mmWG</td><td>1100 mmWG’den başlayan tank P/V ayarına (1400) ulaşır — gaz + HC güverteye</td></tr>
+   <tr><td>−10°C</td><td>−340 mmWG</td><td>400 mmWG’den başlayan tank 100 mmWG altına düşer — TOPPING-UP</td></tr></table>
    <div class="note"><b>Hedef bant:</b> Seferde basınç tipik 700-1000 mmWG tutulur: gece düşüşüne karşı yeterli, gündüz artışına karşı P/V ayarının altında.</div>
    <div class="note warn"><b>İzole tank:</b> Branşman valfi kapalı tank ana hattan bağımsız nefes alır. Basıncı yalnızca kendi P/V valfi sınırlar; P/V breaker ana hattı korur, izole tankı DEĞİL. İzole tankın basıncı ayrıca izlenir ve kaydedilir.</div>`},
 
@@ -490,7 +490,7 @@ export default {
     doc:`<h4>COW nedir?</h4>
    <p>Ham petrol ile yıkama, tankı su yerine kargonun kendisi ile yıkayarak tortu birikimini azaltır. Daha az slop, daha iyi kargo çıkışı ve daha az kirlilik sağlar. Ancak yıkama sırasında yoğun <b>hidrokarbon buharı ve statik elektrik yükü</b> oluşur.</p>
    <h4>IGS ile ilişkisi — mutlak şart</h4>
-   <div class="note dgr"><b>Kural:</b> COW yapılan her tankta atmosfer O₂ içeriği <b>%8 in altında</b> olmalıdır. Bu, yıkamaya BAŞLAMADAN önce ve yıkama SIRASINDA ölçümle doğrulanır. IGS çalışmıyorsa COW yapılamaz.</div>
+   <div class="note dgr"><b>Kural:</b> COW yapılan her tankta atmosfer O₂ içeriği <b>%8’in altında</b> olmalıdır. Bu, yıkamaya BAŞLAMADAN önce ve yıkama SIRASINDA ölçümle doğrulanır. IGS çalışmıyorsa COW yapılamaz.</div>
    <h4>COW öncesi kontrol listesi</h4>
    <ul><li>Tank atmosferi O₂ ≤ %8 — <b>her tank için ayrı ölçüm</b>, birden fazla seviyeden.</li>
    <li>Sabit ve portatif O₂ analizörleri kalibre ve çapraz doğrulanmış.</li>
@@ -506,7 +506,7 @@ export default {
 
   l19:{t:'Süpürme (Purging)',
     hud:['Süpürme',
-      'Gazdan arındırmadan ÖNCE hidrokarbonu %2 nin altına indirin — yanıcı bölgeden geçmemek için.'],
+      'Gazdan arındırmadan ÖNCE hidrokarbonu %2’nin altına indirin — yanıcı bölgeden geçmemek için.'],
     steps:[
       ['Başlangıç: boşaltılmış inert tank',
        'Tank boşaltıldı. Atmosfer inert (O₂ %4) ama hidrokarbon buharı zengin (%9). Bu tanka doğrudan hava verilirse yanıcı bölgeden geçilir.'],
@@ -515,7 +515,7 @@ export default {
       ['IGS ile süpürmeye başla',
        'İnert gaz tanka verilir; hidrokarbon buharı mast riserdan dışarı itilir. O₂ düşük kalır, HC azalır.'],
       ['Süpürme sürüyor',
-       'Trend grafiğinde HC eğrisinin düştüğünü izleyin. Hedef: HC < %2 hac. (yaklaşık %20 LEL nin çok altı).'],
+       'Trend grafiğinde HC eğrisinin düştüğünü izleyin. Hedef: HC < %2 hac. (yaklaşık %20 LEL’nin çok altı).'],
       ['Süpürme tamamlandı',
        'HC < %2. Tank artık emniyetle gazdan arındırılabilir; seyrelme yolu yanıcı bölgenin dışından geçecektir.']],
     doc:`<h4>Süpürmenin amacı</h4>
@@ -533,7 +533,7 @@ export default {
 
   l20:{t:'Gazdan arındırma ve tank girişi',
     hud:['Gas Freeing',
-      'Taze hava ile O₂ %21 e çıkarılır. Girişten önce kapalı mahal prosedürü zorunludur.'],
+      'Taze hava ile O₂ %21’e çıkarılır. Girişten önce kapalı mahal prosedürü zorunludur.'],
     steps:[
       ['Süpürülmüş tank',
        'Tank inert ve HC < %2. Şimdi taze hava verilecek.'],
@@ -542,7 +542,7 @@ export default {
       ['Taze hava modu',
        'Fanlar temiz hava basar. Gaz giriş kaynağı artık atmosferdir.'],
       ['Havalandırma sürüyor',
-       'O₂ %21 e doğru yükselir, kalan HC dışarı atılır. Trend grafiğinde O₂ eğrisini izleyin.'],
+       'O₂ %21’e doğru yükselir, kalan HC dışarı atılır. Trend grafiğinde O₂ eğrisini izleyin.'],
       ['Ölçüm ve doğrulama',
        'Tank birden fazla seviyeden ölçülür: O₂ %20,9 · HC < %1 LEL · toksik gaz (H₂S, benzen) sınır altında.'],
       ['Kapalı mahal giriş izni',
@@ -577,7 +577,7 @@ export default {
       ['Kontrol listesi',
        'Formdaki sorumlu zabit maddelerini işaretleyin: kör tapa, ölçüm seviyeleri, haberleşme, gözcü, kurtarma teçhizatı, aydınlatma, onay. Tüm maddeler yeşil olunca "İZNİ VER" aktif olur.'],
       ['Giriş',
-       'İzin verildi; gaz-free sertifikası formda görünür ve tank listesinde 1P üzerinde 🚧 işareti var. Giriş süresince ölçüm ve havalandırma sürer; izin 8 saat geçerlidir.'],
+       'İzin verildi; gaz-free sertifikası formda görünür ve tank planında 1P kesikli çerçeveyle işaretlenir. Giriş süresince ölçüm ve havalandırma sürer; izin 8 saat geçerlidir.'],
       ['Yanlış hareket: valf açılmak istendi',
        'Bir personel yanlışlıkla 1P branşman valfini açmayı deniyor. KONTROL sekmesinden 1P düğmesine basın: kilit engeller ve olayı kaydeder. Baypas edilirse izin iptal olur ve alarm çalar.'],
       ['İzin iptal koşulları',
@@ -633,12 +633,12 @@ export default {
       'Analizör %9,4 O₂ gösteriyor. Nedeni bulun ve doğru müdahaleyi seçin.'],
     steps:[
       ['Senaryo',
-       'Tahliye sürerken besleme hattı O₂ değeri kademeli olarak yükseldi ve %9,4 e ulaştı. Yüksek O₂ alarmı çaldı, güverte izolasyon valfi otomatik kapandı.'],
+       'Tahliye sürerken besleme hattı O₂ değeri kademeli olarak yükseldi ve %9,4’e ulaştı. Yüksek O₂ alarmı çaldı, güverte izolasyon valfi otomatik kapandı.'],
       ['Teşhis',
        'Enstrüman panelini inceleyin: yıkayıcı su akışı normal, sıcaklık normal, fanlar çalışıyor. Kazan yükü çok düşük.'],
       {q:'En olası kök neden nedir?', o:[
         ['Kazan yükü düşük — fazla hava nedeniyle baca gazında O₂ yüksek',
-         'Doğru. Kazan düşük yükte çalışırken yanma için fazla hava verilir; baca gazı O₂ si %8-10 a çıkabilir. Bu, yüksek O₂ alarmının en yaygın nedenidir.'],
+         'Doğru. Kazan düşük yükte çalışırken yanma için fazla hava verilir; baca gazı O₂’si %8-10’a çıkabilir. Bu, yüksek O₂ alarmının en yaygın nedenidir.'],
         ['Yıkayıcıda su kaçağı gaza oksijen katıyor',
          'Hayır. Yıkayıcı suyu gazın O₂ içeriğini anlamlı ölçüde değiştirmez. Su kaybı sıcaklık ve SO₂ sorunu yaratır, O₂ sorunu değil.'],
         ['Güverte su kilidi seviyesi düşük',
@@ -670,7 +670,7 @@ export default {
       'Yıkayıcıya su gelmiyor. Gaz sıcaklığı hızla yükseliyor.'],
     steps:[
       ['Senaryo',
-       'Yıkayıcı su besleme pompası arızalandı. Su akışı %18 e düştü, gaz sıcaklığı yükseliyor.'],
+       'Yıkayıcı su besleme pompası arızalandı. Su akışı %18’e düştü, gaz sıcaklığı yükseliyor.'],
       ['Sistem tepkisi',
        'Sıcaklık 65°C sınırını aşıyor. Otomatik kesme devreye giriyor: fanlar duruyor, güverte izolasyonu kapanıyor.'],
       {q:'Su kaybı neden bu kadar kritik?', o:[
@@ -701,7 +701,7 @@ export default {
       'En tehlikeli arıza: hidrokarbon gazının makine dairesine geri akma riski.'],
     steps:[
       ['Senaryo',
-       'Su kilidi besleme hattı tıkandı. Seviye %22 ye düştü ve alarm verdi. Tanklarda basınç 850 mmWG.'],
+       'Su kilidi besleme hattı tıkandı. Seviye %22’ye düştü ve alarm verdi. Tanklarda basınç 850 mmWG.'],
       ['Tehlike neden bu kadar büyük?',
        'Su kilidi, tanklardaki hidrokarbon gazının makine dairesine geçmesini önleyen bariyerdir. Seviye kaybolursa bu bariyer ortadan kalkar.'],
       {q:'Su kilidi bariyeri kaybolursa en ciddi sonuç nedir?', o:[
@@ -714,7 +714,7 @@ export default {
         ['Yıkayıcı verimi düşer',
          'Hayır. Bunlar ayrı su devreleridir.']]},
       {q:'Doğru müdahale nedir?', o:[
-        ['Güverte izolasyon valfini kapat, IGS i durdur, su beslemesini onar, seviyeyi doğrula, sonra yeniden devreye al',
+        ['Güverte izolasyon valfini kapat, IGS’i durdur, su beslemesini onar, seviyeyi doğrula, sonra yeniden devreye al',
          'Doğru. Önce bariyerin arkasındaki hattı izole edin. Geri tepme valfi ikinci bariyer olarak kalır ama tek bariyerle çalışmaya devam edilmez.'],
         ['Geri tepme valfi zaten var, çalışmaya devam et',
          'Hayır. İki bağımsız bariyer kural gereğidir. Tek bariyere güvenerek çalışmak kabul edilemez.'],
@@ -726,7 +726,7 @@ export default {
        'Güverte izolasyonu kapatıldı, IGS durduruldu, su hattı temizlendi ve seviye normale döndü.'],
       ['Doğrulama',
        'Seviye normal, alarm temizlendi. Sistem tam prosedürle yeniden devreye alınabilir. Olay kaydedilir ve seviye alarmı test edilir.']],
-    doc:`<div class="note dgr"><b>Gerçek kazalardan:</b> Su kilidi arızası kaynaklı geri akış, birden fazla tanker kazasında makine dairesi patlamasına yol açmıştır. Su kilidi seviye alarmı, IGS in en kritik alarmıdır ve <b>asla baypas edilmez</b>.</div>`},
+    doc:`<div class="note dgr"><b>Gerçek kazalardan:</b> Su kilidi arızası kaynaklı geri akış, birden fazla tanker kazasında makine dairesi patlamasına yol açmıştır. Su kilidi seviye alarmı, IGS’in en kritik alarmıdır ve <b>asla baypas edilmez</b>.</div>`},
 
   l29:{t:'IG kalitesi ve kargo kirlenmesi',
     hud:['IG Kalitesi',
@@ -751,7 +751,7 @@ export default {
       'IGS ile ilgili başlıca tehlikeler ve kazalardan çıkarılan dersler.'],
     doc:`<h4>Başlıca tehlikeler</h4>
    <table><tr><th>Tehlike</th><th>Mekanizma</th><th>Önlem</th></tr>
-   <tr><td><b>Boğulma</b> (asphyxiation)</td><td>İnert atmosfer solunamaz; O₂ %8 de bilinç kaybı saniyeler içinde</td><td>Kapalı mahal giriş prosedürü, ölçüm, gözcü, SCBA</td></tr>
+   <tr><td><b>Boğulma</b> (asphyxiation)</td><td>İnert atmosfer solunamaz; O₂ %8’de bilinç kaybı saniyeler içinde</td><td>Kapalı mahal giriş prosedürü, ölçüm, gözcü, SCBA</td></tr>
    <tr><td><b>Makine dairesine geri akış</b></td><td>Su kilidi/geri tepme valfi arızası</td><td>İki bağımsız bariyer, seviye alarmı, düzenli test</td></tr>
    <tr><td><b>Tank aşırı basınç</b></td><td>Vent kapalıyken gaz basmak; hızlı yükleme</td><td>Mast riser açık, P/V valfleri ve P/V breaker bakımlı</td></tr>
    <tr><td><b>Tank vakumu / çökme</b></td><td>Tahliyede IGS kaybı</td><td>Fan kapasitesi %125, tahliyeyi derhal durdurma</td></tr>
@@ -792,7 +792,7 @@ export default {
    <tr><td>Yüksek titreşim / eksenel kaçış</td><td>Rotor teması</td></tr>
    <tr><td>Emiş kaybı (kavitasyon)</td><td>Tank boşaldığında pompa hava çeker</td></tr>
    <tr><td>Aşırı vakum (IGS kaybı)</td><td>Tank çökme riski — pompalar durdurulur</td></tr></table>
-   <div class="note dgr"><b>IGS ile bağ:</b> Pompaların çektiği her m³ kargonun yerini inert gaz almalıdır. Bu yüzden IGS fan kapasitesi maksimum tahliye debisinin en az <b>%125</b> i olmak zorundadır. Sağdaki panelde <b>Kargo Debisi</b> göstergesi <b>Gaz Debisi</b> göstergesini aşarsa basınç düşmeye başlar.</div>`},
+   <div class="note dgr"><b>IGS ile bağ:</b> Pompaların çektiği her m³ kargonun yerini inert gaz almalıdır. Bu yüzden IGS fan kapasitesi maksimum tahliye debisinin en az <b>%125</b>’i olmak zorundadır. Sağdaki panelde <b>Kargo Debisi</b> göstergesi <b>Gaz Debisi</b> göstergesini aşarsa basınç düşmeye başlar.</div>`},
 
   l27:{t:'Zincir: pompa → buhar → kazan → IG kalitesi',
     hud:['Sistem Bağlantısı',
@@ -813,7 +813,7 @@ export default {
       ['Çözüm: buhar dump valfi',
        'Buhar kondensere by-pass edilerek kazan yükü yapay olarak yükseltilir. Kargo pompası çalışmasa bile IG kalitesi korunur.'],
       ['Kalite düzeldi',
-       'Kazan yükü yükseldi, O₂ tekrar %5 in altına indi. Bu zinciri unutmayın: POMPA → BUHAR → KAZAN → O₂.'],
+       'Kazan yükü yükseldi, O₂ tekrar %5’in altına indi. Bu zinciri unutmayın: POMPA → BUHAR → KAZAN → O₂.'],
       ['Özet',
        'IGS tek başına çalışan bir kutu değildir. Kargo, buhar ve yanma sistemleri ile birlikte tek bir bütündür.']],
     doc:`<h4>Bağımlılık zinciri</h4>
@@ -848,7 +848,7 @@ export default {
     doc:`<h4>Tahliye sırasında izlenecekler</h4>
    <ul><li><b>Güverte basıncı</b> — pozitif ve stabil; düşerse debiyi azaltın</li>
    <li><b>Kargo debisi / IG debisi oranı</b> — IG daima üstte olmalı</li>
-   <li><b>Besleme O₂</b> — %5 in altında</li>
+   <li><b>Besleme O₂</b> — %5’in altında</li>
    <li><b>Tank seviyeleri</b> — dengeli düşmeli, trim ve stabilite korunmalı</li>
    <li><b>Türbin devirleri ve yatak sıcaklıkları</b></li></ul>
    <div class="note warn"><b>Debi ayarı:</b> Tahliye hızını belirleyen üç sınır vardır — kıyı kabul kapasitesi, pompa kapasitesi ve <b>IGS kapasitesi</b>. Hangisi küçükse operasyonu o belirler.</div>`},
@@ -873,12 +873,12 @@ export default {
    <tr><td><b>O₂ Analizörü</b></td><td>Güç, ısınma göstergesi, sıfır/span kalibrasyonu — doğrulanmadan güverte izolasyonu açılmaz</td></tr>
    <tr><td><b>Kargo ve Ortam</b></td><td>Tatlı / ekşi (H₂S) ham petrol, gün-gece sıcaklık döngüsü (termal nefes alma), ortalama sıcaklık ve salınım</td></tr>
    <tr><td><b>Kapalı Mahal Girişi</b></td><td>Tank seç → izin formu: canlı ölçümler, portatif fan, kontrol listesi, gaz-free sertifikası</td></tr>
-   <tr><td><b>Değerlendirme Oturumu</b></td><td>İlk kumandada başlar; kural ihlalleri puan düşürür; IG kayıt defteri ve rapor (📒 Rapor)</td></tr>
+   <tr><td><b>Değerlendirme Oturumu</b></td><td>İlk kumandada başlar; kural ihlalleri puan düşürür; IG kayıt defteri ve rapor (Rapor)</td></tr>
    <tr><td><b>Arıza Enjeksiyonu</b></td><td>11 arıza + elektrik kesintisi + kilitleme baypası (eğitmen paneli)</td></tr></table>
    <h4>Denemeye değer alıştırmalar</h4>
    <ol><li><b>Devreye alma:</b> Sıfırla → su pompaları → baca gazı valfi → vent aç → fan çalıştır → O₂ ≤ %5 bekle → mast aç → güverte izolasyonu aç → tank valfleri aç.</li>
    <li><b>%125 kuralı:</b> Tahliyeye hazır → 3 pompayı tam devirde çalıştır ama tek fan bırak. Basıncın nasıl çöktüğünü izleyin.</li>
-   <li><b>Buhar zinciri:</b> Pompaları durdurun, buhar dump kapalıyken kazan yükünün ve O₂ nin nasıl gittiğini izleyin.</li>
+   <li><b>Buhar zinciri:</b> Pompaları durdurun, buhar dump kapalıyken kazan yükünün ve O₂’nin nasıl gittiğini izleyin.</li>
    <li><b>Vent yolu:</b> Mast riser kapalıyken tank valflerini açın; P/V valflerinin kalkışını görün.</li>
    <li><b>Arıza:</b> Su kilidi seviye kaybını enjekte edin ve otomatik kesmeyi gözlemleyin.</li></ol>
    <div class="note warn"><b>Not:</b> Serbest işletmede hiçbir koruma sizi uyarmaz — alarm ve kesmeler gerçek sistemdeki gibi davranır, ama kararlar tamamen sizindir. Hatanın sonucunu görmek, doğrusunu ezberlemekten daha öğreticidir.</div>`},
@@ -892,10 +892,10 @@ export default {
       ['Gözlem',
        'Kazan yükü %20 civarında. Yıkayıcı ve fanlar normal, sıcaklık normal. Sorun gaz kaynağında.'],
       ['Otomatik kesme devrede',
-       'O₂ %8 i aştı; güverte izolasyon valfi otomatik kapandı. Tanklara gaz gitmiyor, tahliye sürüyorsa basınç düşecek.'],
+       'O₂ %8’i aştı; güverte izolasyon valfi otomatik kapandı. Tanklara gaz gitmiyor, tahliye sürüyorsa basınç düşecek.'],
       {q:'Bu durumda ilk yapılacak nedir?', o:[
         ['Kargo tahliyesini durdur, buhar dump ile kazan yükünü yükselt, kalite düzelene kadar gazı atmosfere ver',
-         'Doğru. IGS uygun gaz veremiyorsa kargo operasyonu durdurulur. Kazan yükü buhar dump ile yükseltilir; gaz vent hattından atmosfere verilerek O₂ nin düşmesi beklenir.'],
+         'Doğru. IGS uygun gaz veremiyorsa kargo operasyonu durdurulur. Kazan yükü buhar dump ile yükseltilir; gaz vent hattından atmosfere verilerek O₂’nin düşmesi beklenir.'],
         ['Otomatik kesmeyi baypas edip güverte izolasyonunu elle aç',
          'Kesinlikle hayır. Emniyet bariyerini devre dışı bırakmak yasaktır; tank atmosferi bozulur.'],
         ['Pompa devrini artır, debi artınca sorun çözülür',
@@ -914,9 +914,9 @@ export default {
       ['Durum',
        'Tanklara inert gaz basılıyor ancak yer değiştiren gazın çıkış yolu açılmamış. Basınç yükseliyor.'],
       ['P/V valfleri kalkıyor',
-       'Basınç 1400 mmWG yi aştı; tank P/V valfleri açıldı ve gaz atmosfere kaçıyor. Bu normal işletme değil, emniyet cihazının devreye girmesidir.'],
+       'Basınç 1400 mmWG’yi aştı; tank P/V valfleri açıldı ve gaz atmosfere kaçıyor. Bu normal işletme değil, emniyet cihazının devreye girmesidir.'],
       ['P/V breaker devrede',
-       'Basınç 2000 mmWG yi de aştı; sıvı dolgulu P/V breaker son bariyer olarak devreye girdi. Yüksek basınç alarmı aktif.'],
+       'Basınç 2000 mmWG’yi de aştı; sıvı dolgulu P/V breaker son bariyer olarak devreye girdi. Yüksek basınç alarmı aktif.'],
       {q:'Bu basınç seviyesinin gerçek tehlikesi nedir?', o:[
         ['Tank üst yapısı, güverte plakası ve conta/kaynaklar zorlanır; kalıcı deformasyon ve kaçak oluşabilir',
          'Doğru. P/V valfleri ve breaker koruma sağlar ama tasarım sınırına dayanmak yapısal hasar, conta patlaması ve güvertede hidrokarbon kaçağı riski yaratır.'],
@@ -940,7 +940,7 @@ export default {
       ['Durum',
        '3 pompa tam devirde (~12.600 m³/h) ama IGS tek fanla çalışıyor (~8.000 m³/h). Kargo debisi gaz debisini aşıyor.'],
       ['Basınç düşüyor',
-       'Sağ panelde Kargo Debisi > Gaz Debisi. Güverte basıncı 100 mmWG nin altına iniyor.'],
+       'Sağ panelde Kargo Debisi > Gaz Debisi. Güverte basıncı 100 mmWG’nin altına iniyor.'],
       ['Vakum ve hava girişi',
        'Basınç negatife geçti. Tank P/V valfleri vakum tarafında açıldı ve tanklara HAVA giriyor. Tank O₂ değerlerini izleyin.'],
       {q:'Bu durumdaki en ciddi risk hangisidir?', o:[
@@ -966,7 +966,7 @@ export default {
       ['Yeniden inertleme',
        'Basınç toparlandı ama tanklara hava girdi. Tahliyeye devam etmeden önce her tank ölçülüp O₂ < %8 doğrulanmalıdır.'],
       ['Ders',
-       'IG kapasitesi tahliye debisinin %125 i olmalıdır. Tek fanla tam debi tahliye yapılamaz.']]},
+       'IG kapasitesi tahliye debisinin %125’i olmalıdır. Tek fanla tam debi tahliye yapılamaz.']]},
 
   s4:{t:'SEN-4 · Kargo pompası türbin trip',
     hud:['Türbin Trip',
@@ -1054,7 +1054,7 @@ export default {
       'Kıyı yükleme hızını artırdı; vent kapasitesi yetmiyor, tank basıncı yükseliyor.'],
     steps:[
       ['Durum',
-       'Yükleme sürüyor. Kıyı debiyi 18.000 m³/h e çıkardı ve mast riser valfi yalnızca kısmen açık bırakılmış. Yer değiştiren gaz yeterince atılamıyor.'],
+       'Yükleme sürüyor. Kıyı debiyi 18.000 m³/h’e çıkardı ve mast riser valfi yalnızca kısmen açık bırakılmış. Yer değiştiren gaz yeterince atılamıyor.'],
       ['Basınç tırmanıyor',
        'Tank P/V valfleri kalkma sınırına yaklaşıyor. Güvertede hidrokarbon buharı birikme riski var.'],
       {q:'Doğru müdahale nedir?', o:[
@@ -1067,7 +1067,7 @@ export default {
         ['Güverte izolasyon valfini aç',
          'Yararsız. Tesis durmuş durumda; asıl sorun vent kapasitesi ile yükleme debisi uyumsuzluğudur.']]},
       ['Müdahale',
-       'Mast riser valfi tam açıldı ve kıyı ile temas kurularak yükleme hızı 11.000 m³/h e düşürüldü.'],
+       'Mast riser valfi tam açıldı ve kıyı ile temas kurularak yükleme hızı 11.000 m³/h’e düşürüldü.'],
       ['Denge sağlandı',
        'Basınç güvenli bandda. Yükleme normal hızda sürüyor.'],
       ['Ders',
@@ -1110,11 +1110,11 @@ export default {
       ['3 · Tahliye tamam, pompalar durdu',
        'Tanklar boş ama HC buharı zengin. Buhar dump açılarak IG kalitesi korunuyor.'],
       ['4 · Süpürme (1P tankı)',
-       'Giriş için hazırlanacak 1P tankı inert gazla süpürülüyor; HC %2 nin altına indiriliyor.'],
+       'Giriş için hazırlanacak 1P tankı inert gazla süpürülüyor; HC %2’nin altına indiriliyor.'],
       ['Süpürme sürüyor',
        'HC eğrisini trend grafiğinden izleyin.'],
       ['5 · Gazdan arındırma',
-       'IGS izole edildi, fanlar taze hava moduna alındı. O₂ %21 e doğru yükseliyor.'],
+       'IGS izole edildi, fanlar taze hava moduna alındı. O₂ %21’e doğru yükseliyor.'],
       ['Havalandırma',
        'Tank giriş için hazırlanıyor. Ölçüm ve giriş izni olmadan girilmez.'],
       ['6 · Yeniden inertleme',
@@ -1132,7 +1132,7 @@ export default {
    <tr><td>Yüklü sefer</td><td>Pozitif basıncı korumak, topping-up</td><td>&gt; 100 mmWG</td></tr>
    <tr><td>Tahliye</td><td>Çıkan kargonun yerini doldurmak</td><td>IG debisi ≥ kargo debisi</td></tr>
    <tr><td>Balast seferi</td><td>Atmosferi inert tutmak</td><td>O₂ &lt; %8</td></tr>
-   <tr><td>Süpürme</td><td>HC yi düşürmek</td><td>HC &lt; %2</td></tr>
+   <tr><td>Süpürme</td><td>HC’yi düşürmek</td><td>HC &lt; %2</td></tr>
    <tr><td>Gazdan arındırma</td><td>Hava vermek</td><td>O₂ %20,9 · HC &lt; %1 LEL</td></tr>
    <tr><td>İnertleme</td><td>Yükleme öncesi hazırlık</td><td>O₂ &lt; %8</td></tr>
    <tr><td>Yükleme</td><td>Yer değiştiren gazı atmak</td><td>Basınç &lt; P/V ayarı</td></tr></table>`},

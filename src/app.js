@@ -8,14 +8,15 @@ import { buildSchematic } from './models/schematic.js';
 import { buildShip } from './models/ship.js';
 import { syncFlows } from './sim/flows.js';
 import { SIM } from './sim/sim.js';
+import './ui/buttons.js';
 import { renderCtl } from './ui/controls.js';
-import { buildModList, curLesson, loadLesson, nextStep } from './ui/lessons.js';
+import { buildModList, curLesson, loadLesson, nextStep, renderWatch } from './ui/lessons.js';
 import { drawTrend, renderAlarms, renderPanel } from './ui/monitor.js';
 import { scoreStep } from './ui/session.js';
 import { SND } from './ui/sound.js';
 import { $, UIST } from './ui/state.js';
 import { lastLesson, restoreProgress } from './ui/store.js';
-import { applyVis, buildCamStrip } from './ui/view.js';
+import { applyVis, setPanel, showTab } from './ui/view.js';
 
 let lastT=0, uiAcc=0, panelAcc=0;
 function loop(ts){
@@ -52,15 +53,11 @@ function loop(ts){
   resize();
   render(dt);
 
-  /* panels are rebuilt from scratch: not while the trainee holds a button in them, or the click would be lost */
-  const held=$('right').matches(':active');
   panelAcc+=dt;
-  if(panelAcc>0.22&&!held){ panelAcc=0;
-    if(UIST.tab==='ctl'){ const ae=document.activeElement;
-      if(!(ae&&$('tabCtl').contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='SELECT'))) renderCtl(); }
-    else { renderPanel(); drawTrend(); } }
+  if(panelAcc>0.22){ panelAcc=0; renderWatch();
+    if(UIST.tab==='ctl') renderCtl(); else { renderPanel(); drawTrend(); } }
   uiAcc+=dt;
-  if(uiAcc>0.9&&!held){ uiAcc=0; renderAlarms(); }
+  if(uiAcc>0.9){ uiAcc=0; renderAlarms(); }
 }
 
 /** draw: false runs the simulator without a picture (tests) */
@@ -74,10 +71,10 @@ export async function boot(draw=true){
         showNoPicture(_('This device supports neither WebGPU nor WebGL 2, so the 3D view cannot be shown. Lessons and controls work.'));
      })],
     [_('Starting the process simulation…'),()=>{ SIM.init(); restoreProgress(); }],
-    [_('Loading the training modules…'),()=>{ buildModList(); buildCamStrip(); }],
+    [_('Loading the training modules…'),buildModList],
     [_('Ready.'),async()=>{
         applyVis(); resize();
-        const ll=lastLesson(); loadLesson(ll.m,ll.l);
+        const ll=lastLesson(); loadLesson(ll.m,ll.l,false); setPanel('mon'); showTab('lesson'); renderPanel(); renderAlarms();
         SIM.event(_('SYSTEM'),_('IGS training simulator started'),'i');
         syncFlows(); CAM.step(0); animateNodes(0,0); updateFlows(0);
         await prepare(UIST.scene);

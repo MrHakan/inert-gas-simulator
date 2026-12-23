@@ -12,10 +12,9 @@ const LABELS=[];
 const LBOX=document.getElementById('labels');
 export function addLabel(txt,anchor,opts){
   opts=opts||{};
-  const d=document.createElement('div');
+  const d=document.createElement('button');
   d.className='lab off'+(opts.small?' sm':'');
-  d.textContent=txt;
-  d.dataset.key=opts.key||'';
+  d.textContent=opts.full?txt:txt.replace(/ [(—].*$/,'');       // the plate carries the name; the card tells the rest
   LBOX.appendChild(d);
   const L={el:d,a:anchor,key:opts.key||null,scene:opts.scene||'both',off:opts.off||[0,0],small:!!opts.small,shown:false};
   LABELS.push(L);
@@ -36,7 +35,7 @@ export function projectLabels(w,h){
     L.depth=-at.z;                                     // distance in front of the camera
     at.applyMatrix4(CAM.cam.projectionMatrix);
     L.x=(at.x*0.5+0.5)*w+L.off[0]; L.y=(-at.y*0.5+0.5)*h+L.off[1];
-    L.on=UIST.labels&&L.scene===UIST.scene&&L.depth>0.05&&L.x>0&&L.x<w&&L.y>0&&L.y<h&&!(L.small&&L.depth>70*CAM.fit);
+    L.on=UIST.labels&&L.scene===UIST.scene&&L.depth>0.05&&L.x>0&&L.x<w&&L.y>58&&L.y<h-28&&!(L.small&&L.depth>70*CAM.fit);
     if(L.on) seen.push(L);
   }
   const rank=L=>L.key&&(L.key===PICK.hover||L.key===PICK.sel)?0:L.small?2:1;

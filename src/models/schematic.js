@@ -160,8 +160,8 @@ export function buildSchematic(){
     });
     part('st'+st.lbl,{t:[st.x,2.8,0],d:22,th:-0.55,ph:0.28},[]);
   });
-  addLabel(_('CARGO TANKS — 6 pairs (P/S)'),[19.9,L.tankH+2.6,0],{key:'tank',scene:'schem',off:[0,0]});
-  addLabel(_('SLOP TANKS'),[3.8,L.tankH+2.0,0],{key:'tankS',scene:'schem',small:true,off:[0,0]});
+  addLabel(_('Cargo Tanks — 6 pairs (P/S)'),[19.9,L.tankH+2.6,0],{key:'tank',scene:'schem',off:[0,0]});
+  addLabel(_('Slop Tanks'),[3.8,L.tankH+2.0,0],{key:'tankS',scene:'schem',small:true,off:[0,0]});
   part('tanks',{t:[17.6,3.2,0],d:52,th:-0.55,ph:0.30},[]);
   part('slop',{t:[3.8,2.8,0],d:18,th:-0.6,ph:0.26},[]);
 

@@ -9,17 +9,17 @@ import { openPermit } from '../ui/permit.js';
 import { UIST } from '../ui/state.js';
 
 export default [
-{id:'m1', icon:'📘', lessons:[
-  {id:'l1', kind:'doc', scene:'schem', cam:'main', icon:'🔥'},
+{id:'m1', lessons:[
+  {id:'l1', kind:'doc', scene:'schem', cam:'main'},
 
-  {id:'l2', kind:'flam', scene:'schem', cam:'main', icon:'📈'},
+  {id:'l2', kind:'flam', scene:'schem', cam:'main'},
 
-  {id:'l3', kind:'doc', scene:'schem', cam:'boiler', icon:'🏭'},
+  {id:'l3', kind:'doc', scene:'schem', cam:'boiler'},
 
-  {id:'l4', kind:'doc', scene:'ship', cam:'ship', icon:'⚖️'}]},
+  {id:'l4', kind:'doc', scene:'ship', cam:'ship'}]},
 
-{id:'m2', icon:'🔧', lessons:[
-  {id:'l5', kind:'tour', scene:'schem', cam:'main', icon:'🧭',
+{id:'m2', lessons:[
+  {id:'l5', kind:'tour', scene:'schem', cam:'main',
    steps:[
     {cam:'boiler', act:()=>{ SIM.eq.uptake=1; V('uptake',1); }, dur:7},
     {cam:'scrubber', act:()=>{ SIM.eq.scrubPump=true; SIM.steamDump=0.9; }, dur:8},
@@ -32,18 +32,18 @@ export default [
     {cam:'tank1', act:()=>{ Vt('cargo',1); SIM.op='inert'; }, dur:9},
     {cam:'mast', dur:8}]},
 
-  {id:'l6', kind:'part', part:'scrubber', scene:'schem', cam:'scrubber', icon:'💧'},
+  {id:'l6', kind:'part', part:'scrubber', scene:'schem', cam:'scrubber'},
 
-  {id:'l7', kind:'part', part:'fan1', scene:'schem', cam:'fan1', icon:'🌀'},
+  {id:'l7', kind:'part', part:'fan1', scene:'schem', cam:'fan1'},
 
-  {id:'l8', kind:'part', part:'seal', scene:'schem', cam:'seal', icon:'🛡️'},
+  {id:'l8', kind:'part', part:'seal', scene:'schem', cam:'seal'},
 
-  {id:'l9', kind:'part', part:'pvbreaker', scene:'schem', cam:'pvbreaker', icon:'⚙️'},
+  {id:'l9', kind:'part', part:'pvbreaker', scene:'schem', cam:'pvbreaker'},
 
-  {id:'l10', kind:'part', part:'o2', scene:'schem', cam:'o2', icon:'📟'}]},
+  {id:'l10', kind:'part', part:'o2', scene:'schem', cam:'o2'}]},
 
-{id:'m3', icon:'▶️', lessons:[
-  {id:'l11', kind:'proc', scene:'schem', cam:'main', icon:'✅',
+{id:'m3', lessons:[
+  {id:'l11', kind:'proc', scene:'schem', cam:'main',
    steps:[
     {cam:'o2', manual:true, act:()=>{ SIM.event(_('CHECK'),_('Alarm and automatic shutdown tests completed'),'i'); }},
     {cam:'o2', manual:true, act:()=>{ SIM.an.on=true; SIM.an.warm=1; SIM.an.cal=true; SIM.faults.o2Sensor=false; SIM.event(_('CHECK'),_('O₂ analyser calibrated (zero + span 20.9%)'),'i'); }},
@@ -54,7 +54,7 @@ export default [
     {cam:'boiler', manual:true, act:()=>{ SIM.steamDump=0.9; SIM.faults.boilerLow=false; SIM.event(_('CHECK'),_('Boiler load 85% — flue gas O₂ acceptable'),'i'); }},
     {cam:'main', dur:5, act:()=>{ SIM.event(_('STATUS'),_('IGS ready to be started'),'i'); }}]},
 
-  {id:'l11b', kind:'proc', scene:'schem', cam:'main', icon:'🔒',
+  {id:'l11b', kind:'proc', hands:true, scene:'schem', cam:'main',
    steps:[
     {cam:'main', manual:true, act:()=>{ ctlPreset('reset'); SIM.event(_('LESSON'),_('Cold start — interlocks active, carry out the steps from the CONTROL tab'),'i'); }},
     {cam:'fan1', manual:true},
@@ -68,7 +68,7 @@ export default [
     {cam:'tanks', act:()=>{ SIM.op='inert'; }, until:s=>s.openTanks().length>=6&&s.press>SET.pressLo},
     {cam:'main', dur:10}]},
 
-  {id:'l12', kind:'proc', scene:'schem', cam:'boiler', icon:'🚀',
+  {id:'l12', kind:'proc', scene:'schem', cam:'boiler',
    steps:[
     {cam:'scrubber', manual:true, act:()=>{ SIM.eq.scrubPump=true; SIM.op='startup'; }},
     {cam:'seal', manual:true, act:()=>{ SIM.eq.sealPump=true; }},
@@ -83,7 +83,7 @@ export default [
     {cam:'main', act:()=>{ V('reg',0.85); }, until:s=>s.press>SET.pressLo, dur:30},
     {cam:'main', dur:12, act:()=>{ SIM.event(_('STATUS'),_('IGS in normal operation — inerting in progress'),'i'); }}]},
 
-  {id:'l13', kind:'proc', scene:'schem', cam:'deckiso', icon:'⏹️',
+  {id:'l13', kind:'proc', scene:'schem', cam:'deckiso',
    steps:[
     {cam:'tank1', manual:true, act:()=>{ Vt('all',0); }},
     {cam:'deckiso', manual:true, act:()=>{ V('deckiso',0); V('mast',0); }},
@@ -93,7 +93,7 @@ export default [
     {cam:'fan1', manual:true, act:()=>{ SIM.eq.fan1=false; SIM.eq.fan2=false; SIM.fanAir=false; V('reg',0); }},
     {cam:'seal', manual:true, act:()=>{ SIM.eq.scrubPump=false; SIM.eq.sealPump=true; SIM.op='idle'; SIM.event(_('STATUS'),_('IGS stopped — deck water seal supply left in service'),'i'); }, warn:true}]},
 
-  {id:'l13b', kind:'sim', scene:'schem', cam:'igg', icon:'🔥',
+  {id:'l13b', kind:'sim', scene:'schem', cam:'igg',
    steps:[
     {cam:'igg', dur:9, act:()=>{ rig({fans:0,uptake:0,deck:0,tanks:'all',mast:0,press:90,dump:0,
                     tankState:{o2:5.5,hc:3,level:0.10,mode:'dilution'}}); SIM.boiler=0.05; SIM.op='top';
@@ -109,8 +109,8 @@ export default [
     {cam:'main', until:s=>s.igg.state==='run'&&s.o2Sup<=SET.o2Deliver, dur:45},
     {cam:'main', dur:12, act:()=>{ V('vent',0); V('deckiso',1); }}]}]},
 
-{id:'m4', icon:'🛢️', lessons:[
-  {id:'l14', kind:'sim', scene:'schem', cam:'tank1', icon:'🧪',
+{id:'m4', lessons:[
+  {id:'l14', kind:'sim', scene:'schem', cam:'tank1',
    steps:[
     {cam:'tank1', dur:5, act:()=>{ baseState(); SIM.tanks.forEach(t=>{t.o2=20.9;t.hc=0;t.level=0;}); }},
     {cam:'fan1', dur:5, act:()=>{ SIM.eq.scrubPump=true; SIM.eq.sealPump=true; SIM.eq.fan1=true; SIM.eq.fan2=true;
@@ -120,7 +120,7 @@ export default [
     {cam:'tank1', act:()=>{ SIM.tanks.forEach(t=>{t.mode='displacement';t.o2=20.9;t.inj=0;}); }, until:s=>s.active().o2<8, dur:70},
     {cam:'main', dur:10}]},
 
-  {id:'l15', kind:'sim', scene:'ship', cam:'manifold', icon:'⬇️',
+  {id:'l15', kind:'sim', scene:'ship', cam:'manifold',
    steps:[
     {cam:'manifold', dur:6, act:()=>{ baseState(); SIM.tanks.forEach(t=>{t.o2=4.2;t.hc=1.0;t.level=0.04;}); SIM.setPress(180); SIM.eq.sealPump=true; }},
     {cam:'main', dur:6, act:()=>{ V('deckiso',0); SIM.eq.fan1=false; SIM.eq.fan2=false; }},
@@ -129,7 +129,7 @@ export default [
     {cam:'mast', dur:12},
     {cam:'main', dur:8, act:()=>{ SIM.op='idle'; V('mast',0); Vt('all',0); }}]},
 
-  {id:'l16', kind:'sim', scene:'ship', cam:'ship', icon:'⬆️',
+  {id:'l16', kind:'sim', scene:'ship', cam:'ship',
    steps:[
     {cam:'fan1', dur:6, act:()=>{ baseState(); SIM.tanks.forEach(t=>{t.o2=3.8;t.hc=6;t.level=0.92;}); SIM.setPress(250);
                SIM.eq.scrubPump=true; SIM.eq.sealPump=true; SIM.eq.fan1=true; SIM.eq.fan2=true;
@@ -141,7 +141,7 @@ export default [
     {cam:'tank1', dur:14},
     {cam:'main', dur:12, act:()=>{ SIM.op='idle'; SIM.faults.fanTrip=false; SIM.event(_('ACTION'),_('Discharge stopped — the atmosphere will be re-inerted'),'i'); }}]},
 
-  {id:'l17', kind:'sim', scene:'ship', cam:'main', icon:'📈',
+  {id:'l17', kind:'sim', scene:'ship', cam:'main',
    steps:[
     {cam:'main', dur:10, act:()=>{ baseState(); SIM.tanks.forEach(t=>{t.o2=4.5;t.hc=8;t.level=0.9;}); SIM.setPress(70); SIM.eq.sealPump=true;
                SIM.event('ALARM',_('Deck pressure low — topping-up required'),'w'); }},
@@ -152,7 +152,7 @@ export default [
     {cam:'deckiso', manual:true, act:()=>{ Vt('all',0); V('deckiso',0); SIM.eq.fan1=false; V('uptake',0); SIM.op='idle';
                SIM.event(_('STATUS'),_('Topping-up completed — tanks at positive pressure'),'i'); }}]},
 
-  {id:'l17b', kind:'sim', scene:'schem', cam:'tanks', icon:'🌡️',
+  {id:'l17b', kind:'sim', scene:'schem', cam:'tanks',
    steps:[
     {cam:'tanks', dur:9, act:()=>{ rig({fans:0,uptake:0,deck:0,tanks:'all',mast:0,press:350,
                     tankState:{o2:4.2,hc:8,level:0.93,mode:'dilution'}});
@@ -170,10 +170,10 @@ export default [
     {cam:'deckiso', dur:12, act:()=>{ V('deckiso',0); SIM.eq.fan1=false; V('uptake',0); SIM.regAuto=false; SIM.op='idle'; Vt('6P',1);
                SIM.event(_('STATUS'),_('Topping-up completed — 6P equalised with the main'),'i'); }}]},
 
-  {id:'l18', kind:'doc', scene:'ship', cam:'ship', icon:'🚿'}]},
+  {id:'l18', kind:'doc', scene:'ship', cam:'ship'}]},
 
-{id:'m5', icon:'🌬️', lessons:[
-  {id:'l19', kind:'sim', scene:'schem', cam:'tank1', icon:'♻️',
+{id:'m5', lessons:[
+  {id:'l19', kind:'sim', scene:'schem', cam:'tank1',
    steps:[
     {cam:'tank1', dur:8, act:()=>{ baseState(); SIM.tanks.forEach(t=>{t.o2=4.0;t.hc=9.0;t.level=0.02;t.mode='dilution';t.inj=0;});
                SIM.setPress(180); SIM.eq.sealPump=true; }},
@@ -184,7 +184,7 @@ export default [
     {cam:'mast', until:s=>s.active().hc<SET.hcPurge, dur:70},
     {cam:'tank1', dur:10, act:()=>{ SIM.event(_('STATUS'),_('Purging complete — HC < 2%, ready for gas freeing'),'i'); }}]},
 
-  {id:'l20', kind:'sim', scene:'schem', cam:'tank1', icon:'🫁',
+  {id:'l20', kind:'sim', scene:'schem', cam:'tank1',
    steps:[
     {cam:'tank1', dur:6, act:()=>{ baseState(); SIM.tanks.forEach(t=>{t.o2=4.5;t.hc=1.6;t.level=0;t.mode='dilution';t.inj=0;});
                SIM.setPress(150); SIM.eq.sealPump=true; }},
@@ -195,7 +195,7 @@ export default [
     {cam:'tank1', dur:12},
     {cam:'tank1', dur:14, warn:true, act:()=>{ SIM.event(_('STATUS'),_('Tank gas-free — the entry permit procedure must be followed'),'i'); }}]},
 
-  {id:'l20b', kind:'proc', scene:'schem', cam:'tank1', icon:'🚧',
+  {id:'l20b', kind:'proc', hands:true, scene:'schem', cam:'tank1',
    steps:[
     {cam:'tank1', dur:8, act:()=>{ baseState(); SIM.setPress(0); SIM.cargoSour=true;
                SIM.tanks.forEach(t=>{ t.o2=4.5; t.hc=8; t.level=0.9; t.h2s=200; });
@@ -211,10 +211,10 @@ export default [
     {cam:'main', dur:8, act:()=>{ delete SIM.permits[1]; const t=SIM.tankBy('1P'); t.pvent=false;
                SIM.event(_('PERMIT'),_('1P entry permit closed — work completed'),'i'); }}]}]},
 
-{id:'m6', icon:'🚨', lessons:[
-  {id:'l21', kind:'doc', scene:'schem', cam:'o2', icon:'🔔'},
+{id:'m6', lessons:[
+  {id:'l21', kind:'doc', scene:'schem', cam:'o2'},
 
-  {id:'l22', kind:'fault', scene:'schem', cam:'o2', icon:'⚠️',
+  {id:'l22', kind:'fault', scene:'schem', cam:'o2',
    steps:[
     {cam:'o2', dur:9, act:()=>{ baseState(); SIM.eq.scrubPump=true; SIM.eq.sealPump=true; SIM.eq.fan1=true; SIM.eq.fan2=true;
                V('uptake',1); V('reg',0.8); V('nonret',1); V('deckiso',1); Vt('cargo',1);
@@ -228,7 +228,7 @@ export default [
                SIM.event(_('ACTION'),_('Discharge stopped, boiler load raised, gas vented to atmosphere'),'i'); }, until:s=>s.o2Sup<=SET.o2Deliver, dur:40},
     {cam:'main', dur:10, act:()=>{ V('vent',0); V('deckiso',1); SIM.op='discharge'; SIM.event(_('STATUS'),_('Gas quality back to normal — discharge continuing'),'i'); }}]},
 
-  {id:'l23', kind:'fault', scene:'schem', cam:'scrubber', icon:'🔥',
+  {id:'l23', kind:'fault', scene:'schem', cam:'scrubber',
    steps:[
     {cam:'scrubber', dur:8, act:()=>{ baseState(); SIM.eq.scrubPump=true; SIM.eq.sealPump=true; SIM.eq.fan1=true;
                V('uptake',1); V('reg',0.8); V('nonret',1); V('deckiso',1); Vt('cargo',1);
@@ -241,7 +241,7 @@ export default [
                SIM.event(_('ACTION'),_('Standby sea water pump in service — system cooling'),'i'); }, until:s=>s.igTemp<45, dur:30},
     {cam:'fan1', dur:9, act:()=>{ SIM.eq.fan1=true; V('reg',0.7); V('vent',1); SIM.event(_('STATUS'),_('Restart procedure being carried out'),'i'); }}]},
 
-  {id:'l24', kind:'fault', scene:'schem', cam:'seal', icon:'☠️',
+  {id:'l24', kind:'fault', scene:'schem', cam:'seal',
    steps:[
     {cam:'seal', dur:9, act:()=>{ baseState(); SIM.eq.sealPump=true; SIM.eq.scrubPump=true; SIM.eq.fan1=true;
                V('uptake',1); V('reg',0.7); V('nonret',1); V('deckiso',1); Vt('cargo',1);
@@ -255,14 +255,14 @@ export default [
                SIM.event(_('ACTION'),_('IGS isolated, water seal line cleared'),'i'); }, until:s=>s.eq.sealW>85, dur:25},
     {cam:'seal', dur:10}]},
 
-  {id:'l29', kind:'doc', scene:'schem', cam:'scrubber', icon:'🧴'},
+  {id:'l29', kind:'doc', scene:'schem', cam:'scrubber'},
 
-  {id:'l25', kind:'doc', scene:'ship', cam:'ship', icon:'📕'}]},
+  {id:'l25', kind:'doc', scene:'ship', cam:'ship'}]},
 
-{id:'m7', icon:'⚙️', lessons:[
-  {id:'l26', kind:'part', part:'pumps', scene:'schem', cam:'pumps', icon:'🌀'},
+{id:'m7', lessons:[
+  {id:'l26', kind:'part', part:'pumps', scene:'schem', cam:'pumps'},
 
-  {id:'l27', kind:'sim', scene:'schem', cam:'steam', icon:'🔗',
+  {id:'l27', kind:'sim', scene:'schem', cam:'steam',
    steps:[
     {cam:'boiler', dur:8, act:()=>{ rig({dump:0.2,pumps:0,tanks:'cargo',mast:1,press:200,
                     tankState:{o2:6,hc:2,level:0.85,mode:'dilution'}}); SIM.op='inert'; }},
@@ -275,7 +275,7 @@ export default [
     {cam:'boiler', until:s=>s.o2Sup<=SET.o2Deliver, dur:22},
     {cam:'main', dur:12}]},
 
-  {id:'l28', kind:'sim', scene:'schem', cam:'pumps', icon:'⬆️',
+  {id:'l28', kind:'sim', scene:'schem', cam:'pumps',
    steps:[
     {cam:'main', dur:7, act:()=>{ rig({dump:0.9,tanks:'cargo',press:400,
                     tankState:{o2:4.2,hc:7,level:0.94,mode:'dilution'}}); SIM.op='idle'; }},
@@ -288,10 +288,10 @@ export default [
     {cam:'main', dur:12, act:()=>{ SIM.allPumpsOff(); SIM.op='idle'; SIM.steamDump=0.9;
                SIM.event(_('STATUS'),_('Discharge completed — tanks inert and at positive pressure'),'i'); }}]}]},
 
-{id:'m8', icon:'🎬', lessons:[
-  {id:'s0', kind:'doc', scene:'schem', cam:'main', icon:'🎛️'},
+{id:'m8', lessons:[
+  {id:'s0', kind:'doc', hands:true, scene:'schem', cam:'main'},
 
-  {id:'s1', kind:'fault', scene:'schem', cam:'o2', icon:'🟠',
+  {id:'s1', kind:'fault', scene:'schem', cam:'o2',
    steps:[
     {cam:'o2', dur:9, act:()=>{ rig({dump:0,pumps:1,pumpSpeed:0.25,tanks:'cargo',press:260,
                     tankState:{o2:4.5,hc:6,level:0.12,mode:'dilution'}}); SIM.op='discharge';
@@ -303,7 +303,7 @@ export default [
                SIM.event(_('ACTION'),_('Discharge stopped, steam dump opened, gas directed to the vent line'),'i'); }, until:s=>s.o2Sup<=SET.o2Deliver, dur:30},
     {cam:'main', dur:10, act:()=>{ V('vent',0); V('deckiso',1); SIM.setPumps(2,0.6); SIM.op='discharge'; }}]},
 
-  {id:'s2', kind:'fault', scene:'schem', cam:'main', icon:'🔺',
+  {id:'s2', kind:'fault', scene:'schem', cam:'main',
    steps:[
     {cam:'main', dur:8, act:()=>{ rig({dump:0.9,tanks:'cargo',mast:0,press:300,reg:0.95,
                     tankState:{o2:18,hc:0.4,level:0.02,mode:'dilution'}}); SIM.op='inert'; }},
@@ -315,7 +315,7 @@ export default [
     {cam:'main', until:s=>s.press<SET.pvOpen*0.5, dur:25},
     {cam:'main', dur:12}]},
 
-  {id:'s3', kind:'fault', scene:'schem', cam:'main', icon:'🔻',
+  {id:'s3', kind:'fault', scene:'schem', cam:'main',
    steps:[
     {cam:'pumps', dur:9, act:()=>{ rig({dump:0.9,fans:1,reg:PLANT.scn3Reg,tanks:'cargo',mast:0,press:350,pumps:3,pumpSpeed:1.0,
                     tankState:{o2:4,hc:6,level:0.8,mode:'dilution'}}); SIM.op='discharge';
@@ -330,7 +330,7 @@ export default [
     {cam:'tanks', until:s=>s.worstTankO2()<SET.o2TankMax, dur:45, act:()=>{ SIM.op='inert'; V('mast',1); }},
     {cam:'main', dur:12, act:()=>{ SIM.op='idle'; }}]},
 
-  {id:'s4', kind:'fault', scene:'schem', cam:'pumps', icon:'💥',
+  {id:'s4', kind:'fault', scene:'schem', cam:'pumps',
    steps:[
     {cam:'pumps', dur:7, act:()=>{ rig({dump:0.9,tanks:'cargo',mast:0,press:420,pumps:3,pumpSpeed:0.8,
                     tankState:{o2:4,hc:6,level:0.7,mode:'dilution'}}); SIM.op='discharge'; }},
@@ -341,7 +341,7 @@ export default [
                SIM.event(_('ACTION'),_('CP-1 isolated, continuing on 2 pumps + steam dump'),'i'); }},
     {cam:'main', dur:14}]},
 
-  {id:'s5', kind:'fault', scene:'schem', cam:'o2', icon:'📉',
+  {id:'s5', kind:'fault', scene:'schem', cam:'o2',
    steps:[
     {cam:'o2', dur:11, act:()=>{ rig({dump:0.3,tanks:'all',mast:1,press:300,
                     tankState:{o2:9.2,hc:3,level:0.05,mode:'dilution'}});
@@ -354,7 +354,7 @@ export default [
     {cam:'boiler', until:s=>s.o2Sup<=SET.o2Deliver, dur:28},
     {cam:'tanks', act:()=>{ V('vent',0); V('deckiso',1); }, until:s=>s.worstTankO2()<SET.o2TankMax, dur:45}]},
 
-  {id:'s6', kind:'fault', scene:'schem', cam:'main', icon:'⚡',
+  {id:'s6', kind:'fault', scene:'schem', cam:'main',
    steps:[
     {cam:'main', dur:9, act:()=>{ rig({dump:0.9,tanks:'cargo',mast:0,press:400,pumps:3,pumpSpeed:0.8,
                     tankState:{o2:4,hc:6,level:0.65,mode:'dilution'}}); SIM.op='discharge';
@@ -368,7 +368,7 @@ export default [
     {cam:'tanks', act:()=>{ V('vent',0); V('deckiso',1); V('mast',1); SIM.op='inert'; }, until:s=>s.worstTankO2()<SET.o2TankMax&&s.press>SET.pressLo, dur:45},
     {cam:'main', dur:12, act:()=>{ SIM.op='idle'; }}]},
 
-  {id:'s7', kind:'fault', scene:'schem', cam:'mast', icon:'📈',
+  {id:'s7', kind:'fault', scene:'schem', cam:'mast',
    steps:[
     {cam:'mast', dur:9, act:()=>{ rig({dump:0.6,fans:0,uptake:0,deck:0,tanks:'cargo',mast:0.3,press:280,loadRate:18000,
                     tankState:{o2:4.6,hc:2,level:0.4,mode:'dilution'}}); SIM.op='load';
@@ -380,7 +380,7 @@ export default [
     {cam:'main', until:s=>s.press<SET.pvOpen*0.55, dur:25},
     {cam:'main', dur:12, act:()=>{ SIM.op='idle'; V('mast',0); Vt('all',0); }}]},
 
-  {id:'s8', kind:'fault', scene:'schem', cam:'seal', icon:'❄️',
+  {id:'s8', kind:'fault', scene:'schem', cam:'seal',
    steps:[
     {cam:'seal', dur:11, act:()=>{ rig({dump:0.9,tanks:'cargo',mast:0,press:600,
                     tankState:{o2:4,hc:7,level:0.85,mode:'dilution'}});
@@ -394,7 +394,7 @@ export default [
     {cam:'seal', dur:12},
     {cam:'main', dur:12}]},
 
-  {id:'s9', kind:'sim', scene:'schem', cam:'main', icon:'🔄',
+  {id:'s9', kind:'sim', scene:'schem', cam:'main',
    steps:[
     {cam:'tanks', dur:8, act:()=>{ rig({dump:0.9,tanks:'cargo',mast:0,press:450,
                     tankState:{o2:4.0,hc:7,level:0.94,mode:'dilution'}}); SIM.op='idle'; }},
@@ -415,7 +415,7 @@ export default [
     {cam:'main', dur:14, act:()=>{ SIM.op='idle'; V('mast',0); Vt('all',0);
                SIM.event(_('STATUS'),_('Voyage cycle complete — tanks loaded and inert'),'i'); }}]},
 
-  {id:'s10', kind:'fault', scene:'schem', cam:'mast', icon:'☠️',
+  {id:'s10', kind:'fault', scene:'schem', cam:'mast',
    steps:[
     {cam:'mast', dur:9, act:()=>{ rig({fans:0,uptake:0,deck:0,tanks:'cargo',mast:1,press:250,loadRate:14000,
                     tankState:{o2:4,hc:9,level:0.5,mode:'dilution'}});
@@ -426,8 +426,8 @@ export default [
     {cam:'slop', dur:12},
     {cam:'main', dur:14, act:()=>{ SIM.op='idle'; }}]}]},
 
-{id:'m9', icon:'🎓', lessons:[
-  {id:'l40', kind:'ref', scene:'schem', cam:'main', icon:'📋'},
+{id:'m9', lessons:[
+  {id:'l40', kind:'ref', scene:'schem', cam:'main'},
 
-  {id:'l41', kind:'quiz', scene:'schem', cam:'main', icon:'🎓'}]}
+  {id:'l41', kind:'quiz', scene:'schem', cam:'main'}]}
 ];

@@ -1,45 +1,42 @@
-// Dialog window
+// Windows: a dialog in the middle, or a reader at the side that leaves the scene in view
 import { _ } from '../i18n.js';
-import { PARTINFO } from '../lessons/index.js';
 import { SIM } from '../sim/sim.js';
-import { drawFlam } from './flammability.js';
+import { drawFlam, flamKey } from './flammability.js';
 import { curLesson, markDone } from './lessons.js';
+import { replace } from './patch.js';
 import { $ } from './state.js';
 
-/* ---------------------------------------------------------------------------
-   MODAL
-   ------------------------------------------------------------------------- */
-export function openModal(title,html,btns){
+const M=$('modal');
+export function openModal(title,html,btns,side=false){
   $('mTitle').textContent=title;
-  $('mBody').innerHTML=html;
-  const f=$('mFoot'); f.innerHTML='';
-  (btns||[{t:_('Close'),c:'pri',f:closeModal}]).forEach(b=>{
+  replace($('mBody'),html); $('mBody').scrollTop=0;
+  $('mFoot').replaceChildren(...(btns||[{t:_('Close'),c:'pri',f:closeModal}]).map(b=>{
     const e=document.createElement('button');
     e.className='btn '+(b.c||''); e.textContent=b.t; e.onclick=b.f;
     if(b.id)e.id=b.id;
-    f.appendChild(e);
-  });
-  $('modal').classList.add('show');
+    return e;
+  }));
+  if(M.open&&M.classList.contains('side')!==side) M.close();
+  M.classList.toggle('side',side);
+  if(!M.open) side?M.show():M.showModal();
 }
-export function closeModal(){ $('modal').classList.remove('show'); }
+export function closeModal(){ if(M.open) M.close(); }
 $('mClose').onclick=closeModal;
-$('modal').onclick=e=>{ if(e.target===$('modal'))closeModal(); };
+M.addEventListener('click',e=>{ if(e.target===M&&!M.classList.contains('side')) closeModal(); });      // beside the window
+
 export function openDoc(){
   const L=curLesson(); if(!L)return;
-  const body=(L.doc||'<p>'+_('There are no notes for this lesson.')+'</p>')+
-    (L.part&&PARTINFO[L.part]?'':'');
-  openModal(L.t,body,[{t:_('Understood, continue'),c:'pri',f:()=>{ markDone(); closeModal(); }}]);
+  openModal(L.t,L.doc||'<p>'+_('There are no notes for this lesson.')+'</p>',[{t:_('Mark as read'),c:'pri',f:()=>{ markDone(); closeModal(); }}],true);
 }
 /* ---------------------------------------------------------------------------
-   FLAMMABILITY DIAGRAM WINDOW
+   FLAMMABILITY DIAGRAM
    ------------------------------------------------------------------------- */
 export function openFlam(){
   const L=curLesson();
   openModal(_('Flammability Diagram — HC / O₂'),
-   '<div id="flamWrap"><div><canvas id="flamCv" width="640" height="440"></canvas></div>'+
-   '<div>'+(L&&L.doc?L.doc:'')+'</div></div>',
-   [{t:_('Close'),c:'pri',f:closeModal}]);
+   '<div id="flamWrap"><div><canvas id="flamCv" role="img" aria-label="'+_('Flammability diagram')+'"></canvas>'+flamKey()+'</div>'+
+   (L&&L.kind==='flam'&&L.doc?'<div>'+L.doc+'</div>':'')+'</div>');
   const cv=$('flamCv');
-  const redraw=()=>{ if(!document.body.contains(cv))return; drawFlam(cv,SIM.tanks[0]); requestAnimationFrame(redraw); };
+  const redraw=()=>{ if(!document.body.contains(cv)||!M.open)return; drawFlam(cv,SIM.active()); requestAnimationFrame(redraw); };
   redraw();
 }
